@@ -65,13 +65,13 @@
   background: #fff;
   color: var(--ccb-dark-blue);
   font-size: 0.9rem;
-  min-width: 155px;
+  min-width: 260px;
   outline: none;
   transition: box-shadow 0.2s ease;
 }
 
 #hinos-container .hinos-busca-campo-frase {
-  min-width: 195px;
+  min-width: 400px;
 }
 
 #hinos-container .hinos-busca-item:focus-within {
