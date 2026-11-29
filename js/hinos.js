@@ -52,41 +52,72 @@ function limparBarrasBusca() {
   if (inputBuscaFrase) inputBuscaFrase.value = "";
 }
 
+function normalizarPosicao(valor, fallback = 1) {
+  if (valor === "fim" || valor === "final") return "fim";
+  const num = Number(valor);
+  if (Number.isInteger(num) && num >= 1) return num;
+  return fallback;
+}
+
 function normalizarItemDados(item) {
   const tipo = item.tipo || item.categoria || "hino";
   let estrofes = [];
-  let coro = "";
+  let coros = [];
 
   if (Array.isArray(item.blocos)) {
     item.blocos.forEach((b) => {
       const texto = (b.versos || []).join("\n");
       if (b.tipo === "refrao") {
-        coro = texto;
+        coros.push({
+          texto,
+          aposEstrofe: estrofes.length > 0 ? estrofes.length : 1
+        });
       } else {
         estrofes.push(texto);
       }
     });
   } else {
-    estrofes = Array.isArray(item.estrofes) && item.estrofes.length > 0
-      ? item.estrofes
-      : String(item.letra || "")
-          .split(/\n\s*\n/)
-          .map((s) => s.trim())
-          .filter(Boolean);
-    coro = item.coro || "";
-  }
+    estrofes =
+      Array.isArray(item.estrofes) && item.estrofes.length > 0
+        ? item.estrofes
+        : String(item.letra || "")
+            .split(/\n\s*\n/)
+            .map((s) => s.trim())
+            .filter(Boolean);
 
-  const posicaoCoro =
-    item.posicaoCoro === "fim" || item.posicaoCoro === "final"
-      ? "fim"
-      : "apos-estrofe-1";
+    const posPadrao =
+      item.posicaoCoro === "fim" || item.posicaoCoro === "final" ? "fim" : 1;
+
+    if (Array.isArray(item.coros) && item.coros.length > 0) {
+      coros = item.coros
+        .map((c) => {
+          if (typeof c === "string") {
+            return { texto: c, aposEstrofe: posPadrao };
+          }
+          return {
+            texto: c && c.texto ? String(c.texto) : "",
+            aposEstrofe: normalizarPosicao(
+              c && c.aposEstrofe !== undefined ? c.aposEstrofe : posPadrao,
+              posPadrao
+            )
+          };
+        })
+        .filter((c) => c.texto.trim().length > 0);
+    } else if (item.coro && String(item.coro).trim()) {
+      coros = [
+        {
+          texto: String(item.coro),
+          aposEstrofe: posPadrao
+        }
+      ];
+    }
+  }
 
   return {
     ...item,
     tipo,
     estrofes,
-    coro,
-    posicaoCoro
+    coros
   };
 }
 
@@ -209,6 +240,14 @@ function obterEstrofesItem(item) {
     .filter(Boolean);
 }
 
+function obterCorosItem(item) {
+  if (Array.isArray(item.coros)) return item.coros;
+  if (item.coro && String(item.coro).trim()) {
+    return [{ texto: String(item.coro), aposEstrofe: 1 }];
+  }
+  return [];
+}
+
 function filtrarPorHino(termoBruto) {
   const termoNorm = normalizar(termoBruto);
   const ehNumero = /^\d+$/.test(termoBruto);
@@ -273,8 +312,9 @@ function buscarFrasesNosItens(termoBruto) {
         });
       });
 
-      if (item.coro) {
-        item.coro.split("\n").forEach((verso) => {
+      const coros = obterCorosItem(item);
+      coros.forEach((coroObj, idxCoro) => {
+        coroObj.texto.split("\n").forEach((verso) => {
           const linha = verso.trim();
           if (!linha) return;
           const linhaNorm = normalizar(linha);
@@ -288,11 +328,11 @@ function buscarFrasesNosItens(termoBruto) {
               index,
               item,
               frase: linha,
-              local: "Coro"
+              local: coros.length > 1 ? `Coro ${idxCoro + 1}` : "Coro"
             });
           }
         });
-      }
+      });
     });
   };
 
@@ -400,6 +440,14 @@ function renderizarResultados() {
   });
 }
 
+function renderizarBlocoCoro(texto, termoFrase) {
+  return `
+    <div class="hino-coro">
+      <p class="hino-estrofe-texto">${destacarPalavras(texto, termoFrase, true)}</p>
+    </div>
+  `;
+}
+
 export function abrirItem(tipo, index) {
   const colecao = tipo === "coro" ? listaCoros : listaHinos;
   if (index < 0 || index >= colecao.length) return;
@@ -419,35 +467,43 @@ export function abrirItem(tipo, index) {
   btnAnterior.disabled = index <= 0;
   btnProximo.disabled = index >= colecao.length - 1;
 
-  const coroHtml = item.coro
-    ? `
-      <div class="hino-coro">
-        <p class="hino-estrofe-texto">${destacarPalavras(item.coro, termoFraseAtual, true)}</p>
-      </div>
-    `
-    : "";
-
   const estrofes = obterEstrofesItem(item);
+  const coros = obterCorosItem(item);
+
+  const corosPorEstrofe = new Map();
+  const corosNoFim = [];
+
+  coros.forEach((c) => {
+    if (c.aposEstrofe === "fim") {
+      corosNoFim.push(c.texto);
+    } else {
+      const alvo = Math.min(Math.max(1, Number(c.aposEstrofe) || 1), Math.max(1, estrofes.length));
+      if (!corosPorEstrofe.has(alvo)) corosPorEstrofe.set(alvo, []);
+      corosPorEstrofe.get(alvo).push(c.texto);
+    }
+  });
+
   const corpoEstrofesHtml = estrofes
     .map((estrofe, i) => {
+      const numEstrofe = i + 1;
       const blocoEstrofe = `
         <div class="hino-estrofe">
-          <span class="hino-estrofe-num">${i + 1}</span>
+          <span class="hino-estrofe-num">${numEstrofe}</span>
           <p class="hino-estrofe-texto">${destacarPalavras(estrofe, termoFraseAtual, true)}</p>
         </div>
       `;
 
-      if (coroHtml && item.posicaoCoro === "apos-estrofe-1" && i === 0) {
-        return blocoEstrofe + coroHtml;
-      }
-      return blocoEstrofe;
+      const corosApos = (corosPorEstrofe.get(numEstrofe) || [])
+        .map((txt) => renderizarBlocoCoro(txt, termoFraseAtual))
+        .join("");
+
+      return blocoEstrofe + corosApos;
     })
     .join("");
 
-  const corpoCompletoHtml =
-    coroHtml && item.posicaoCoro !== "apos-estrofe-1"
-      ? corpoEstrofesHtml + coroHtml
-      : corpoEstrofesHtml;
+  const corosFinaisHtml = corosNoFim
+    .map((txt) => renderizarBlocoCoro(txt, termoFraseAtual))
+    .join("");
 
   areaLeitura.innerHTML = `
     <article class="hino-leitura-card">
@@ -456,7 +512,8 @@ export function abrirItem(tipo, index) {
         <h2>${escaparHtml(item.titulo)}</h2>
       </div>
       <div class="hino-corpo-letra">
-        ${corpoCompletoHtml}
+        ${corpoEstrofesHtml}
+        ${corosFinaisHtml}
       </div>
     </article>
   `;
