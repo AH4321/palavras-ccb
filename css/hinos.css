@@ -1,3 +1,7 @@
+/* ==========================================================================
+   ESTILOS DO MÓDULO HINÁRIO (ESCOPADO AO #hinos-container)
+   ========================================================================== */
+
 #hinos-container {
   --escala-hino: 1;
   display: none;
@@ -27,6 +31,7 @@
   display: flex;
 }
 
+/* Cabeçalho e barras de busca múltiplas */
 #hinos-container .hinos-controles {
   display: flex;
   align-items: center;
@@ -34,44 +39,27 @@
   flex-wrap: wrap;
 }
 
-#hinos-container .hinos-modo-busca {
-  display: inline-flex;
-  background: rgba(6, 23, 46, 0.65);
-  border: 1px solid var(--ccb-gold);
-  border-radius: 6px;
-  padding: 2px;
-  gap: 2px;
-}
-
-#hinos-container .btn-modo-busca {
-  background: transparent;
-  color: var(--ccb-white);
-  border: none;
-  border-radius: 4px;
-  padding: 5px 10px;
-  font-size: 0.82rem;
-  font-weight: bold;
-  cursor: pointer;
-  transition: all 0.18s ease;
-}
-
-#hinos-container .btn-modo-busca.ativo,
-#hinos-container .btn-modo-busca:hover {
-  background: var(--ccb-gold);
-  color: var(--ccb-dark-blue);
-}
-
-#hinos-container #hinos-busca-input {
+#hinos-container .hinos-busca-campo {
   padding: 0.45rem 0.75rem;
   border-radius: 6px;
   border: 2px solid var(--ccb-gold);
   background: #fff;
   color: var(--ccb-dark-blue);
   font-size: 0.9rem;
-  min-width: 240px;
+  min-width: 195px;
   outline: none;
+  transition: box-shadow 0.2s ease;
 }
 
+#hinos-container .hinos-busca-campo-frase {
+  min-width: 245px;
+}
+
+#hinos-container .hinos-busca-campo:focus {
+  box-shadow: 0 0 10px var(--ccb-gold);
+}
+
+/* Área principal rolável */
 #hinos-container .hinos-main-content {
   flex: 1;
   padding: 16px 20px;
@@ -99,6 +87,7 @@
   margin-top: 22px;
 }
 
+/* Grade de cartões de Hinos e Coros */
 #hinos-container .hinos-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -147,6 +136,51 @@
   line-height: 1.25;
 }
 
+/* Resultados da busca por frase */
+#hinos-container .hinos-frases-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+#hinos-container .hino-frase-card {
+  background: var(--ccb-blue);
+  color: var(--ccb-white);
+  border: 1px solid rgba(197, 160, 89, 0.45);
+  border-left: 4px solid var(--ccb-gold);
+  border-radius: 6px;
+  padding: 11px 14px;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: all 0.2s ease;
+}
+
+#hinos-container .hino-frase-card:hover,
+#hinos-container .hino-frase-card:focus {
+  background: rgba(197, 160, 89, 0.18);
+  border-color: var(--ccb-gold);
+  transform: translateY(-1px);
+  outline: 2px solid var(--ccb-white);
+}
+
+#hinos-container .hino-frase-verso {
+  font-size: 1.02rem;
+  line-height: 1.45;
+  color: var(--ccb-white);
+}
+
+#hinos-container .hino-frase-ref {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ccb-gold);
+}
+
+/* Navegação anterior/próximo e controles de fonte */
 #hinos-container .hinos-nav-item,
 #hinos-container .hinos-fonte-controles {
   display: inline-flex;
@@ -183,6 +217,7 @@
   text-align: center;
 }
 
+/* Tela de leitura completa */
 #hinos-container .hino-leitura-card {
   max-width: 900px;
   margin: 0 auto;
@@ -245,6 +280,7 @@
   font-weight: 700;
 }
 
+/* Adaptação para celulares */
 @media (max-width: 767px) {
   #hinos-container {
     width: 100vw;
@@ -258,7 +294,7 @@
     width: 100%;
   }
 
-  #hinos-container #hinos-busca-input {
+  #hinos-container .hinos-busca-campo {
     width: 100%;
     min-width: 0;
   }

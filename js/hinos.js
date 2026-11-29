@@ -7,7 +7,7 @@ const ESCALA_PASSO = 0.1;
 let todosItens = [];
 let listaHinos = [];
 let listaCoros = [];
-let modoBusca = "hino"; // "hino" | "coro" | "palavra"
+let filtroAtivo = "hino"; // "hino" | "coro" | "frase"
 let grupoLeituraAtual = "hino"; // "hino" | "coro"
 let indiceLeituraAtual = -1;
 let escalaFonte = 1.0;
@@ -17,7 +17,11 @@ const telaLista = document.getElementById("hinos-tela-lista");
 const telaLeitura = document.getElementById("hinos-tela-leitura");
 const areaLista = document.getElementById("hinos-area-lista");
 const areaLeitura = document.getElementById("hinos-area-leitura");
-const inputBusca = document.getElementById("hinos-busca-input");
+
+const inputBuscaHino = document.getElementById("hinos-busca-hino");
+const inputBuscaCoro = document.getElementById("hinos-busca-coro");
+const inputBuscaFrase = document.getElementById("hinos-busca-frase");
+
 const tituloTopo = document.getElementById("hinos-titulo-topo");
 const indicadorNum = document.getElementById("hinos-indicador-num");
 const btnVoltarMenu = document.getElementById("btn-hinos-back");
@@ -27,7 +31,6 @@ const btnProximo = document.getElementById("btn-hino-proximo");
 const btnFonteMenos = document.getElementById("btn-hino-fonte-diminuir");
 const btnFonteMais = document.getElementById("btn-hino-fonte-aumentar");
 const badgeFonte = document.getElementById("hinos-fonte-badge");
-const botoesModo = document.querySelectorAll(".btn-modo-busca");
 
 function normalizar(txt) {
   return String(txt || "")
@@ -44,11 +47,51 @@ function escaparHtml(txt) {
     .replace(/"/g, "&quot;");
 }
 
-function destacarPalavra(texto, termoBruto) {
-  const escapado = escaparHtml(texto);
-  const termoNorm = normalizar(termoBruto).trim();
-  if (!termoNorm || modoBusca !== "palavra") {
-    return escapado.replace(/\n/g, "<br>");
+// Normaliza o item aceitando tanto o formato convertido (estrofes/coro) quanto o hinos1.json (blocos/categoria)
+function normalizarItemDados(item) {
+  const tipo = item.tipo || item.categoria || "hino";
+  let estrofes = [];
+  let coro = "";
+
+  if (Array.isArray(item.blocos)) {
+    item.blocos.forEach((b) => {
+      const texto = (b.versos || []).join("\n");
+      if (b.tipo === "refrao") {
+        coro = texto;
+      } else {
+        estrofes.push(texto);
+      }
+    });
+  } else {
+    estrofes = Array.isArray(item.estrofes) && item.estrofes.length > 0
+      ? item.estrofes
+      : String(item.letra || "")
+          .split(/\n\s*\n/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+    coro = item.coro || "";
+  }
+
+  return {
+    ...item,
+    tipo,
+    estrofes,
+    coro
+  };
+}
+
+// Destaca uma ou mais palavras ignorando acentos e maiúsculas/minúsculas
+function destacarPalavras(texto, termoBruto, converterQuebras = true) {
+  const formatar = (str) =>
+    converterQuebras ? escaparHtml(str).replace(/\n/g, "<br>") : escaparHtml(str);
+
+  const palavrasNorm = normalizar(termoBruto)
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+
+  if (!palavrasNorm.length) {
+    return formatar(texto);
   }
 
   const mapaChars = [];
@@ -63,39 +106,44 @@ function destacarPalavra(texto, termoBruto) {
 
   const textoNorm = mapaChars.join("");
   const intervalos = [];
-  let pos = 0;
-  while (pos <= textoNorm.length - termoNorm.length) {
-    const achou = textoNorm.indexOf(termoNorm, pos);
-    if (achou === -1) break;
-    const ini = mapaIndices[achou];
-    const fim = mapaIndices[achou + termoNorm.length - 1] + 1;
-    intervalos.push([ini, fim]);
-    pos = achou + termoNorm.length;
+
+  for (const palavra of palavrasNorm) {
+    let pos = 0;
+    while (pos <= textoNorm.length - palavra.length) {
+      const achou = textoNorm.indexOf(palavra, pos);
+      if (achou === -1) break;
+      const ini = mapaIndices[achou];
+      const fim = mapaIndices[achou + palavra.length - 1] + 1;
+      intervalos.push([ini, fim]);
+      pos = achou + palavra.length;
+    }
   }
 
-  if (!intervalos.length) return escapado.replace(/\n/g, "<br>");
+  if (!intervalos.length) return formatar(texto);
+
+  // Ordena e mescla intervalos sobrepostos
+  intervalos.sort((a, b) => a[0] - b[0]);
+  const mesclados = [intervalos[0]];
+  for (let i = 1; i < intervalos.length; i++) {
+    const ultimo = mesclados[mesclados.length - 1];
+    const atual = intervalos[i];
+    if (atual[0] <= ultimo[1]) {
+      ultimo[1] = Math.max(ultimo[1], atual[1]);
+    } else {
+      mesclados.push(atual);
+    }
+  }
 
   let out = "";
   let cursor = 0;
-  for (const [ini, fim] of intervalos) {
+  for (const [ini, fim] of mesclados) {
     if (ini < cursor) continue;
-    out += escaparHtml(texto.slice(cursor, ini)).replace(/\n/g, "<br>");
-    out += `<mark class="hino-destaque">${escaparHtml(texto.slice(ini, fim))}</mark>`;
+    out += formatar(texto.slice(cursor, ini));
+    out += `<mark class="hino-destaque">${formatar(texto.slice(ini, fim))}</mark>`;
     cursor = fim;
   }
-  out += escaparHtml(texto.slice(cursor)).replace(/\n/g, "<br>");
+  out += formatar(texto.slice(cursor));
   return out;
-}
-
-function atualizarPlaceholderBusca() {
-  if (!inputBusca) return;
-  if (modoBusca === "hino") {
-    inputBusca.placeholder = "Buscar nº ou título do hino...";
-  } else if (modoBusca === "coro") {
-    inputBusca.placeholder = "Buscar nº ou título do coro...";
-  } else {
-    inputBusca.placeholder = "Buscar palavra nos hinos e coros...";
-  }
 }
 
 function mostrarTela(tela) {
@@ -109,7 +157,6 @@ export function fecharHinos() {
 
 export async function iniciarHinos() {
   mostrarTela("lista");
-  atualizarPlaceholderBusca();
 
   if (todosItens.length > 0) {
     renderizarResultados();
@@ -121,10 +168,10 @@ export async function iniciarHinos() {
     const resp = await fetch(CAMINHO_HINOS);
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const dados = await resp.json();
-    todosItens = Array.isArray(dados) ? dados : [];
+    todosItens = Array.isArray(dados) ? dados.map(normalizarItemDados) : [];
 
     listaHinos = todosItens
-      .filter((item) => (item.tipo || "hino") === "hino")
+      .filter((item) => item.tipo === "hino")
       .sort((a, b) => Number(a.numero) - Number(b.numero));
 
     listaCoros = todosItens
@@ -181,37 +228,70 @@ function filtrarPorCoro(termoBruto) {
       if (ehNumero) {
         return numStr === termoBruto || numStr.startsWith(termoBruto);
       }
-      const textoCoro = [
-        item.numero || "",
-        item.titulo || "",
-        item.coro || "",
-        ...obterEstrofesItem(item)
-      ].join(" ");
-      return normalizar(textoCoro).includes(termoNorm);
+      return normalizar(`${item.numero} ${item.titulo || ""}`).includes(termoNorm);
     });
 }
 
-function filtrarPorPalavra(termoBruto) {
-  const termoNorm = normalizar(termoBruto);
-  const matchItem = (item) => {
-    if (!termoNorm) return true;
-    const textoCompleto = [
-      item.numero || "",
-      item.titulo || "",
-      item.coro || "",
-      ...obterEstrofesItem(item)
-    ].join(" ");
-    return normalizar(textoCompleto).includes(termoNorm);
+// Busca frases (versos) que contenham a frase exata OU todas as palavras digitadas
+function buscarFrasesNosItens(termoBruto) {
+  const termoNorm = normalizar(termoBruto).trim();
+  const palavras = termoNorm.split(/\s+/).filter(Boolean);
+  if (!palavras.length) return [];
+
+  const resultados = [];
+
+  const processarColecao = (colecao, tipo) => {
+    colecao.forEach((item, index) => {
+      const estrofes = obterEstrofesItem(item);
+
+      estrofes.forEach((estrofe, idxEstrofe) => {
+        estrofe.split("\n").forEach((verso) => {
+          const linha = verso.trim();
+          if (!linha) return;
+          const linhaNorm = normalizar(linha);
+          const bateu =
+            linhaNorm.includes(termoNorm) ||
+            palavras.every((p) => linhaNorm.includes(p));
+
+          if (bateu) {
+            resultados.push({
+              tipo,
+              index,
+              item,
+              frase: linha,
+              local: `Estrofe ${idxEstrofe + 1}`
+            });
+          }
+        });
+      });
+
+      if (item.coro) {
+        item.coro.split("\n").forEach((verso) => {
+          const linha = verso.trim();
+          if (!linha) return;
+          const linhaNorm = normalizar(linha);
+          const bateu =
+            linhaNorm.includes(termoNorm) ||
+            palavras.every((p) => linhaNorm.includes(p));
+
+          if (bateu) {
+            resultados.push({
+              tipo,
+              index,
+              item,
+              frase: linha,
+              local: "Coro"
+            });
+          }
+        });
+      }
+    });
   };
 
-  return {
-    hinos: listaHinos
-      .map((item, index) => ({ item, index, tipo: "hino" }))
-      .filter(({ item }) => matchItem(item)),
-    coros: listaCoros
-      .map((item, index) => ({ item, index, tipo: "coro" }))
-      .filter(({ item }) => matchItem(item))
-  };
+  processarColecao(listaHinos, "hino");
+  processarColecao(listaCoros, "coro");
+
+  return resultados;
 }
 
 function montarCartao(entrada) {
@@ -237,34 +317,73 @@ function montarSecao(titulo, entradas) {
 
 function renderizarResultados() {
   mostrarTela("lista");
-  const termoBruto = (inputBusca ? inputBusca.value : "").trim();
+
+  const termoHino = (inputBuscaHino ? inputBuscaHino.value : "").trim();
+  const termoCoro = (inputBuscaCoro ? inputBuscaCoro.value : "").trim();
+  const termoFrase = (inputBuscaFrase ? inputBuscaFrase.value : "").trim();
+
   let html = "";
 
-  if (modoBusca === "hino") {
-    const encontradosHinos = filtrarPorHino(termoBruto);
-    const outrosCoros = !termoBruto ? filtrarPorCoro("") : [];
+  if (termoFrase) {
+    const ocorrencias = buscarFrasesNosItens(termoFrase);
+
+    if (!ocorrencias.length) {
+      areaLista.innerHTML = `<div class="hinos-status">Nenhuma frase encontrada para "${escaparHtml(termoFrase)}".</div>`;
+      return;
+    }
+
+    const totalHinosUnicos = new Set(
+      ocorrencias.map((o) => `${o.tipo}-${o.item.numero}`)
+    ).size;
+
+    html += `
+      <h2 class="hinos-grupo-titulo">
+        Frases encontradas (${ocorrencias.length} em ${totalHinosUnicos} ${totalHinosUnicos === 1 ? "hino/coro" : "hinos/coros"})
+      </h2>
+      <div class="hinos-frases-lista">
+        ${ocorrencias
+          .map((oc) => {
+            const prefixo = oc.tipo === "coro" ? "Coro" : "Hino";
+            return `
+              <button type="button" class="hino-frase-card" data-tipo="${oc.tipo}" data-index="${oc.index}">
+                <span class="hino-frase-verso">“${destacarPalavras(oc.frase, termoFrase, false)}”</span>
+                <span class="hino-frase-ref">${prefixo} ${escaparHtml(oc.item.numero)} — ${escaparHtml(oc.item.titulo)} (${oc.local})</span>
+              </button>
+            `;
+          })
+          .join("")}
+      </div>
+    `;
+  } else if (termoHino) {
+    const encontradosHinos = filtrarPorHino(termoHino);
     html += montarSecao("Hinos", encontradosHinos);
-    html += montarSecao("Coros", outrosCoros);
-  } else if (modoBusca === "coro") {
-    const encontradosCoros = filtrarPorCoro(termoBruto);
-    const outrosHinos = !termoBruto ? filtrarPorHino("") : [];
+
+    if (!html.trim()) {
+      areaLista.innerHTML = `<div class="hinos-status">Nenhum hino encontrado para "${escaparHtml(termoHino)}".</div>`;
+      return;
+    }
+  } else if (termoCoro) {
+    const encontradosCoros = filtrarPorCoro(termoCoro);
     html += montarSecao("Coros", encontradosCoros);
-    html += montarSecao("Hinos", outrosHinos);
+
+    if (!html.trim()) {
+      areaLista.innerHTML = `<div class="hinos-status">Nenhum coro encontrado para "${escaparHtml(termoCoro)}".</div>`;
+      return;
+    }
   } else {
-    const { hinos, coros } = filtrarPorPalavra(termoBruto);
-    html += montarSecao("Hinos", hinos);
-    html += montarSecao("Coros", coros);
+    html += montarSecao("Hinos", filtrarPorHino(""));
+    html += montarSecao("Coros", filtrarPorCoro(""));
   }
 
   if (!html.trim()) {
-    areaLista.innerHTML = `<div class="hinos-status">Nenhum resultado encontrado para "${escaparHtml(termoBruto)}".</div>`;
+    areaLista.innerHTML = `<div class="hinos-status">Nenhum resultado encontrado.</div>`;
     return;
   }
 
   areaLista.innerHTML = html;
   areaLista.scrollTop = 0;
 
-  areaLista.querySelectorAll(".hino-card-btn").forEach((btn) => {
+  areaLista.querySelectorAll(".hino-card-btn, .hino-frase-card").forEach((btn) => {
     btn.addEventListener("click", () => {
       const tipo = btn.getAttribute("data-tipo");
       const idx = Number(btn.getAttribute("data-index"));
@@ -281,7 +400,7 @@ export function abrirItem(tipo, index) {
   indiceLeituraAtual = index;
   const item = colecao[index];
   const rotuloTipo = tipo === "coro" ? "Coro" : "Hino";
-  const termoBuscaAtual = (inputBusca ? inputBusca.value : "").trim();
+  const termoFraseAtual = (inputBuscaFrase ? inputBuscaFrase.value : "").trim();
 
   mostrarTela("leitura");
   tituloTopo.textContent = `${rotuloTipo} ${item.numero} — ${item.titulo}`;
@@ -295,7 +414,7 @@ export function abrirItem(tipo, index) {
       (estrofe, i) => `
       <div class="hino-estrofe">
         <span class="hino-estrofe-num">${i + 1}</span>
-        <p class="hino-estrofe-texto">${destacarPalavra(estrofe, termoBuscaAtual)}</p>
+        <p class="hino-estrofe-texto">${destacarPalavras(estrofe, termoFraseAtual, true)}</p>
       </div>
     `
     )
@@ -305,7 +424,7 @@ export function abrirItem(tipo, index) {
     ? `
       <div class="hino-coro">
         <div class="hino-coro-rotulo">Coro</div>
-        <p class="hino-estrofe-texto">${destacarPalavra(item.coro, termoBuscaAtual)}</p>
+        <p class="hino-estrofe-texto">${destacarPalavras(item.coro, termoFraseAtual, true)}</p>
       </div>
     `
     : "";
@@ -361,25 +480,49 @@ function carregarEscala() {
   aplicarEscala();
 }
 
-botoesModo.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    modoBusca = btn.getAttribute("data-modo") || "hino";
-    botoesModo.forEach((b) => b.classList.toggle("ativo", b === btn));
-    atualizarPlaceholderBusca();
-    if (inputBusca) inputBusca.focus();
+// Cada campo limpa os outros dois ao receber digitação para evitar filtros conflitantes
+if (inputBuscaHino) {
+  inputBuscaHino.addEventListener("input", () => {
+    filtroAtivo = "hino";
+    if (inputBuscaCoro) inputBuscaCoro.value = "";
+    if (inputBuscaFrase) inputBuscaFrase.value = "";
     renderizarResultados();
   });
-});
+}
 
-if (inputBusca) {
-  inputBusca.addEventListener("input", renderizarResultados);
+if (inputBuscaCoro) {
+  inputBuscaCoro.addEventListener("input", () => {
+    filtroAtivo = "coro";
+    if (inputBuscaHino) inputBuscaHino.value = "";
+    if (inputBuscaFrase) inputBuscaFrase.value = "";
+    renderizarResultados();
+  });
+}
+
+if (inputBuscaFrase) {
+  inputBuscaFrase.addEventListener("input", () => {
+    filtroAtivo = "frase";
+    if (inputBuscaHino) inputBuscaHino.value = "";
+    if (inputBuscaCoro) inputBuscaCoro.value = "";
+    renderizarResultados();
+  });
 }
 
 if (btnVoltarLista) btnVoltarLista.addEventListener("click", () => mostrarTela("lista"));
 if (btnAnterior) btnAnterior.addEventListener("click", irAnterior);
 if (btnProximo) btnProximo.addEventListener("click", irProximo);
-if (btnFonteMenos) btnFonteMenos.addEventListener("click", () => { escalaFonte -= ESCALA_PASSO; aplicarEscala(); });
-if (btnFonteMais) btnFonteMais.addEventListener("click", () => { escalaFonte += ESCALA_PASSO; aplicarEscala(); });
+if (btnFonteMenos) {
+  btnFonteMenos.addEventListener("click", () => {
+    escalaFonte -= ESCALA_PASSO;
+    aplicarEscala();
+  });
+}
+if (btnFonteMais) {
+  btnFonteMais.addEventListener("click", () => {
+    escalaFonte += ESCALA_PASSO;
+    aplicarEscala();
+  });
+}
 if (btnVoltarMenu) {
   btnVoltarMenu.addEventListener("click", () => {
     window.dispatchEvent(new CustomEvent("hinos:voltar-menu"));
@@ -389,7 +532,14 @@ if (btnVoltarMenu) {
 document.addEventListener("keydown", (e) => {
   const visivel = containerHinos && window.getComputedStyle(containerHinos).display !== "none";
   if (!visivel) return;
-  if (document.activeElement === inputBusca) return;
+
+  if (
+    document.activeElement === inputBuscaHino ||
+    document.activeElement === inputBuscaCoro ||
+    document.activeElement === inputBuscaFrase
+  ) {
+    return;
+  }
 
   if (telaLeitura.classList.contains("ativa")) {
     if (e.key === "ArrowLeft") irAnterior();

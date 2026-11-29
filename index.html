@@ -305,17 +305,28 @@ autofocus
         <h1>Hinário</h1>
       </div>
 
-      <div class="hinos-controles">
-        <div class="hinos-modo-busca" role="group" aria-label="Modo de busca">
-          <button type="button" class="btn-modo-busca ativo" data-modo="hino">Hino</button>
-          <button type="button" class="btn-modo-busca" data-modo="coro">Coro</button>
-          <button type="button" class="btn-modo-busca" data-modo="palavra">Palavra</button>
-        </div>
+      <div class="hinos-controles hinos-buscas-bar">
+        <input
+          type="text"
+          id="hinos-busca-hino"
+          class="hinos-busca-campo"
+          placeholder="Buscar hino (nº ou título)..."
+          autocomplete="off"
+        >
 
         <input
           type="text"
-          id="hinos-busca-input"
-          placeholder="Buscar nº ou título do hino..."
+          id="hinos-busca-coro"
+          class="hinos-busca-campo"
+          placeholder="Buscar coro (nº ou título)..."
+          autocomplete="off"
+        >
+
+        <input
+          type="text"
+          id="hinos-busca-frase"
+          class="hinos-busca-campo hinos-busca-campo-frase"
+          placeholder="Buscar frase na letra..."
           autocomplete="off"
         >
       </div>
