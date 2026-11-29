@@ -7,7 +7,6 @@ const ESCALA_PASSO = 0.1;
 let todosItens = [];
 let listaHinos = [];
 let listaCoros = [];
-let filtroAtivo = "hino"; // "hino" | "coro" | "frase"
 let grupoLeituraAtual = "hino"; // "hino" | "coro"
 let indiceLeituraAtual = -1;
 let escalaFonte = 1.0;
@@ -47,7 +46,12 @@ function escaparHtml(txt) {
     .replace(/"/g, "&quot;");
 }
 
-// Normaliza o item aceitando tanto o formato convertido (estrofes/coro) quanto o hinos1.json (blocos/categoria)
+function limparBarrasBusca() {
+  if (inputBuscaHino) inputBuscaHino.value = "";
+  if (inputBuscaCoro) inputBuscaCoro.value = "";
+  if (inputBuscaFrase) inputBuscaFrase.value = "";
+}
+
 function normalizarItemDados(item) {
   const tipo = item.tipo || item.categoria || "hino";
   let estrofes = [];
@@ -80,7 +84,6 @@ function normalizarItemDados(item) {
   };
 }
 
-// Destaca uma ou mais palavras ignorando acentos e maiúsculas/minúsculas
 function destacarPalavras(texto, termoBruto, converterQuebras = true) {
   const formatar = (str) =>
     converterQuebras ? escaparHtml(str).replace(/\n/g, "<br>") : escaparHtml(str);
@@ -121,7 +124,6 @@ function destacarPalavras(texto, termoBruto, converterQuebras = true) {
 
   if (!intervalos.length) return formatar(texto);
 
-  // Ordena e mescla intervalos sobrepostos
   intervalos.sort((a, b) => a[0] - b[0]);
   const mesclados = [intervalos[0]];
   for (let i = 1; i < intervalos.length; i++) {
@@ -152,6 +154,7 @@ function mostrarTela(tela) {
 }
 
 export function fecharHinos() {
+  limparBarrasBusca();
   mostrarTela("lista");
 }
 
@@ -232,7 +235,6 @@ function filtrarPorCoro(termoBruto) {
     });
 }
 
-// Busca frases (versos) que contenham a frase exata OU todas as palavras digitadas
 function buscarFrasesNosItens(termoBruto) {
   const termoNorm = normalizar(termoBruto).trim();
   const palavras = termoNorm.split(/\s+/).filter(Boolean);
@@ -402,6 +404,10 @@ export function abrirItem(tipo, index) {
   const rotuloTipo = tipo === "coro" ? "Coro" : "Hino";
   const termoFraseAtual = (inputBuscaFrase ? inputBuscaFrase.value : "").trim();
 
+  // Reseta as barras de busca ao entrar no hino/coro e atualiza a lista ao fundo
+  limparBarrasBusca();
+  renderizarResultados();
+
   mostrarTela("leitura");
   tituloTopo.textContent = `${rotuloTipo} ${item.numero} — ${item.titulo}`;
   indicadorNum.textContent = `${rotuloTipo} ${item.numero}`;
@@ -480,10 +486,8 @@ function carregarEscala() {
   aplicarEscala();
 }
 
-// Cada campo limpa os outros dois ao receber digitação para evitar filtros conflitantes
 if (inputBuscaHino) {
   inputBuscaHino.addEventListener("input", () => {
-    filtroAtivo = "hino";
     if (inputBuscaCoro) inputBuscaCoro.value = "";
     if (inputBuscaFrase) inputBuscaFrase.value = "";
     renderizarResultados();
@@ -492,7 +496,6 @@ if (inputBuscaHino) {
 
 if (inputBuscaCoro) {
   inputBuscaCoro.addEventListener("input", () => {
-    filtroAtivo = "coro";
     if (inputBuscaHino) inputBuscaHino.value = "";
     if (inputBuscaFrase) inputBuscaFrase.value = "";
     renderizarResultados();
@@ -501,14 +504,20 @@ if (inputBuscaCoro) {
 
 if (inputBuscaFrase) {
   inputBuscaFrase.addEventListener("input", () => {
-    filtroAtivo = "frase";
     if (inputBuscaHino) inputBuscaHino.value = "";
     if (inputBuscaCoro) inputBuscaCoro.value = "";
     renderizarResultados();
   });
 }
 
-if (btnVoltarLista) btnVoltarLista.addEventListener("click", () => mostrarTela("lista"));
+if (btnVoltarLista) {
+  btnVoltarLista.addEventListener("click", () => {
+    limparBarrasBusca();
+    renderizarResultados();
+    mostrarTela("lista");
+  });
+}
+
 if (btnAnterior) btnAnterior.addEventListener("click", irAnterior);
 if (btnProximo) btnProximo.addEventListener("click", irProximo);
 if (btnFonteMenos) {
@@ -525,6 +534,7 @@ if (btnFonteMais) {
 }
 if (btnVoltarMenu) {
   btnVoltarMenu.addEventListener("click", () => {
+    limparBarrasBusca();
     window.dispatchEvent(new CustomEvent("hinos:voltar-menu"));
   });
 }
@@ -546,6 +556,8 @@ document.addEventListener("keydown", (e) => {
     else if (e.key === "ArrowRight") irProximo();
     else if (e.key === "Escape") {
       e.preventDefault();
+      limparBarrasBusca();
+      renderizarResultados();
       mostrarTela("lista");
     }
   }
