@@ -456,7 +456,7 @@ export function abrirItem(tipo, index) {
   indiceLeituraAtual = index;
   const item = colecao[index];
   const rotuloTipo = tipo === "coro" ? "Coro" : "Hino";
-  const termoFraseAtual = "";
+  const termoFraseAtual = null;
 
   limparBarrasBusca();
   renderizarResultados();
