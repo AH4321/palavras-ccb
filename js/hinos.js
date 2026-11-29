@@ -404,7 +404,6 @@ export function abrirItem(tipo, index) {
   const rotuloTipo = tipo === "coro" ? "Coro" : "Hino";
   const termoFraseAtual = (inputBuscaFrase ? inputBuscaFrase.value : "").trim();
 
-  // Reseta as barras de busca ao entrar no hino/coro e atualiza a lista ao fundo
   limparBarrasBusca();
   renderizarResultados();
 
@@ -429,7 +428,6 @@ export function abrirItem(tipo, index) {
   const coroHtml = item.coro
     ? `
       <div class="hino-coro">
-        <div class="hino-coro-rotulo">Coro</div>
         <p class="hino-estrofe-texto">${destacarPalavras(item.coro, termoFraseAtual, true)}</p>
       </div>
     `
