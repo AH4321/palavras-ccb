@@ -76,11 +76,17 @@ function normalizarItemDados(item) {
     coro = item.coro || "";
   }
 
+  const posicaoCoro =
+    item.posicaoCoro === "fim" || item.posicaoCoro === "final"
+      ? "fim"
+      : "apos-estrofe-1";
+
   return {
     ...item,
     tipo,
     estrofes,
-    coro
+    coro,
+    posicaoCoro
   };
 }
 
@@ -413,18 +419,6 @@ export function abrirItem(tipo, index) {
   btnAnterior.disabled = index <= 0;
   btnProximo.disabled = index >= colecao.length - 1;
 
-  const estrofes = obterEstrofesItem(item);
-  const estrofesHtml = estrofes
-    .map(
-      (estrofe, i) => `
-      <div class="hino-estrofe">
-        <span class="hino-estrofe-num">${i + 1}</span>
-        <p class="hino-estrofe-texto">${destacarPalavras(estrofe, termoFraseAtual, true)}</p>
-      </div>
-    `
-    )
-    .join("");
-
   const coroHtml = item.coro
     ? `
       <div class="hino-coro">
@@ -433,6 +427,28 @@ export function abrirItem(tipo, index) {
     `
     : "";
 
+  const estrofes = obterEstrofesItem(item);
+  const corpoEstrofesHtml = estrofes
+    .map((estrofe, i) => {
+      const blocoEstrofe = `
+        <div class="hino-estrofe">
+          <span class="hino-estrofe-num">${i + 1}</span>
+          <p class="hino-estrofe-texto">${destacarPalavras(estrofe, termoFraseAtual, true)}</p>
+        </div>
+      `;
+
+      if (coroHtml && item.posicaoCoro === "apos-estrofe-1" && i === 0) {
+        return blocoEstrofe + coroHtml;
+      }
+      return blocoEstrofe;
+    })
+    .join("");
+
+  const corpoCompletoHtml =
+    coroHtml && item.posicaoCoro !== "apos-estrofe-1"
+      ? corpoEstrofesHtml + coroHtml
+      : corpoEstrofesHtml;
+
   areaLeitura.innerHTML = `
     <article class="hino-leitura-card">
       <div class="hino-cabecalho-leitura">
@@ -440,8 +456,7 @@ export function abrirItem(tipo, index) {
         <h2>${escaparHtml(item.titulo)}</h2>
       </div>
       <div class="hino-corpo-letra">
-        ${estrofesHtml}
-        ${coroHtml}
+        ${corpoCompletoHtml}
       </div>
     </article>
   `;
