@@ -165,7 +165,7 @@ export const listaVideos = [
   { title: "2024 04 10 Palavra QUA 1500 Filipenses 4 10 IrCláudio", youtubeId: "6y3rz6d0oCU" },
   { title: "2024 04 07 Palavra Vídeo DOM 1000 Romanos 8 31 IrSalvador", youtubeId: "kUpAp3eULIA" },
   { title: "2024 04 03 Palavra Vídeo QUA 15 00 Lucas 19 IrLuiz", youtubeId: "9e0t1n0OhKg" },
-  { title: "2024 03 24 Palavra Vídeo DOM 1000 Atos 9 Ir", youtubeId: "x5_skHXzmJ0" },
+  { title: "2024 03 24 Palavra Vídeo DOM 1000 Atos 9 IrGilsonScarcelli", youtubeId: "x5_skHXzmJ0" },
   { title: "2024 03 13 Palavra QUA 1500 Apocalipse 7 9 IrCláudio", youtubeId: "1kDVdzJ31no" },
   { title: "2024 03 10 Palavra Vídeo DOM 1000 Mateus 5 IrLuiz", youtubeId: "ciYOK71lqzk" },
   { title: "2024 03 06 Palavra Vídeo QUA 15 00 João 1 IrLuiz", youtubeId: "ToDbhIQpcm4" },
