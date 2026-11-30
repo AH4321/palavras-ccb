@@ -457,6 +457,7 @@ ESTILOS DA APLICAÇÃO "PALAVRAS" (YOUTUBE TV)
   transition: transform 0.2s, border-color 0.2s, background 0.2s;
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .video-card-item:hover,
@@ -488,11 +489,14 @@ ESTILOS DA APLICAÇÃO "PALAVRAS" (YOUTUBE TV)
   font-size: 0.9rem;
   color: var(--ccb-white);
   font-weight: 500;
-  line-height: 1.3;
+  line-height: 1.35;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 /* BOTÃO FLUTUANTE DE CONFIGURAÇÃO */
