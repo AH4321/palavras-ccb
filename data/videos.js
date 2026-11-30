@@ -395,7 +395,7 @@ export const listaVideos = [
   { title: "2026 11 08   Palavra Vídeo   DOM   10 00   II Coríntios 12   IrSalvador", youtubeId: "r2WnM0i4rQQ" },
   { title: "2022 02 23   Palavra Vídeo   QUA 15 00   Atos 4   IrCláudio", youtubeId: "gIAUK7XvzDQ" },
   { title: "2022 02 16   Palavra Vídeo   QUA 15 00   I Coríntios 15   IrLuiz", youtubeId: "E7nqKBpf63E" },
-  { title: "2022 02 20   Palavra Vídeo   DOM 10 00   Hebreus 4 14   IrJoséLuizSanchez - São Paulo - Tucuruvi", youtubeId: "cbRR-e19YK8" },
+  { title: "2022 02 20   Palavra Vídeo   DOM 10 00   Hebreus 4 14   IrJoséLuizSanchez SãoPaulo Tucuruvi", youtubeId: "cbRR-e19YK8" },
   { title: "2026 11 15   Palavra Vídeo   DOM   10 00   Lucas 13 22   IrSalvador", youtubeId: "OsH_1sHcXSQ" },
   { title: "2026 11 11   Palavra Vídeo   QUA 19 30   I Tessalonicenses 4 13   IrLuiz", youtubeId: "lHRysjKTBk4" },
   { title: "2026 11 18   Palavra Vídeo   QUA 19 30   Josué 3   IrHélio", youtubeId: "saL_ct6ak6g" },
