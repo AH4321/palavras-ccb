@@ -57,7 +57,23 @@ export function inicializarTeclado() {
         const adminVisivel = adminModal && window.getComputedStyle(adminModal).display !== "none";
         const appVisivel = appContainer && window.getComputedStyle(appContainer).display !== "none";
 
-        if (loginVisivel) return;
+        if (loginVisivel) return;        
+
+        const elAtivo = document.activeElement;
+        const emCampoTexto =
+        elAtivo &&
+        (elAtivo.tagName === "INPUT" || elAtivo.tagName === "TEXTAREA") &&
+        elAtivo.id !== "search-input";
+
+        if (
+        emCampoTexto &&
+        (e.key === "ArrowLeft" ||
+            e.key === "ArrowRight" ||
+            e.key === "Home" ||
+            e.key === "End")
+        ) {
+        return;
+        }
 
         // 2. TELA "PALAVRAS" (YOUTUBE TV) - GRELHA DE VÍDEOS
         if (appVisivel) {
