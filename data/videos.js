@@ -398,7 +398,7 @@ export const listaVideos = [
   { title: "2022 02 20   Palavra Vídeo   DOM 10 00   Hebreus 4 14   IrJoséLuizSanchez SãoPaulo Tucuruvi", youtubeId: "cbRR-e19YK8" },
   { title: "2026 11 15   Palavra Vídeo   DOM   10 00   Lucas 13 22   IrSalvador", youtubeId: "OsH_1sHcXSQ" },
   { title: "2026 11 11   Palavra Vídeo   QUA 19 30   I Tessalonicenses 4 13   IrLuiz", youtubeId: "lHRysjKTBk4" },
-  { title: "2026 11 18   Palavra Vídeo   QUA 19 30   Josué 3   IrHélio", youtubeId: "saL_ct6ak6g" },
+  { title: "2026 11 18   Palavra Vídeo   QUA 19 30   Josué 3   IrHélioBiancoBaptista SãoPaulo Brás", youtubeId: "saL_ct6ak6g" },
   { title: "2022 02 13   Palavra Vídeo   DOM 10 00   Hebreus 10 19   IrSalvador", youtubeId: "SV27OyR2amE" },
   { title: "2022 02 09   Palavra Vídeo   QUA 15 00   Hebreus 11 23   IrCláudio", youtubeId: "Q-300BpVXX0" },
   { title: "2022 02 06   Palavra Vídeo   DOM 10 00   Mateus 24   IrSalvador", youtubeId: "WXvYVkbi3pE" },
@@ -408,5 +408,6 @@ export const listaVideos = [
   { title: "2022 01 23   Palavra Vídeo   DOM 10 00   Hebreus 2   IrSalvador", youtubeId: "TMI2g_9QgNE" },
   { title: "2022 01 16   Palavra Vídeo   DOM 10 00   Romanos 12   IrNilson", youtubeId: "4y9LTC5qbUU" },
   { title: "2022 01 19   Palavra Vídeo   QUA 15 00   Colossenses 1   IrLuiz", youtubeId: "hn0juNaHUa0" },
-  { title: "2026 11 25   Palavra Vídeo   QUA 19 30   I João 3   IrLuiz", youtubeId: "3LGBdOsJzEk" }
+  { title: "2026 11 25   Palavra Vídeo   QUA 19 30   I João 3   IrLuizCarlosEuclydes SãoPaulo Brás", youtubeId: "3LGBdOsJzEk" },
+  { title: "2026 11 29   Palavra Vídeo   DOM   10 00   Colossenses 3   IrSalvadorBuenoDasNeves SâoPaulo Brás", youtubeId: "DgldrCxyk6w" }
 ];
