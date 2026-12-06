@@ -409,7 +409,7 @@ export const listaVideos = [
   { title: "2022 01 16   Palavra Vídeo   DOM 10 00   Romanos 12   IrNilsonMarques SãoPaulo Pinheiros", youtubeId: "4y9LTC5qbUU" },
   { title: "2022 01 19   Palavra Vídeo   QUA 15 00   Colossenses 1   IrLuizCarlosEuclydes SãoPaulo Brás", youtubeId: "hn0juNaHUa0" },
   { title: "2026 11 25   Palavra Vídeo   QUA 19 30   I João 3   IrLuizCarlosEuclydes SãoPaulo Brás", youtubeId: "3LGBdOsJzEk" },
-  { title: "2026 11 29   Palavra Vídeo   DOM   10 00   Colossenses 3   IrSalvadorBuenoDasNeves SâoPaulo ÁguaRasa/BrásBuenoDasNeves SâoPaulo Brás", youtubeId: "DgldrCxyk6w" },
+  { title: "2026 11 29   Palavra Vídeo   DOM   10 00   Colossenses 3   IrSalvadorBuenoDasNeves SâoPaulo ÁguaRasa/Brás", youtubeId: "DgldrCxyk6w" },
   { title: "2022 01 02   Palavra Vídeo   DOM 10 00   Hebreus 10  IrSalvadorBuenoDasNeves SâoPaulo ÁguaRasa/Brás", youtubeId: "aP8VuDz6sOc" },
   { title: "2021 12 29   Palavra Vídeo   QUA 15h   Êxodo 7   IrLuizCarlosEuclydes SãoPaulo Brás", youtubeId: "198Fx7tHb7U" }
 ];
