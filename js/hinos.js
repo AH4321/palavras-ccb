@@ -53,9 +53,20 @@ function limparBarrasBusca() {
 }
 
 function normalizarPosicao(valor, fallback = 1) {
-  if (valor === "fim" || valor === "final") return "fim";
+  if (
+    valor === "fim" ||
+    valor === "final" ||
+    valor === "fim_do_hino"
+  ) {
+    return "fim";
+  }
+
   const num = Number(valor);
-  if (Number.isInteger(num) && num >= 1) return num;
+
+  if (Number.isInteger(num) && num >= 1) {
+    return num;
+  }
+
   return fallback;
 }
 
@@ -85,8 +96,29 @@ function normalizarItemDados(item) {
             .map((s) => s.trim())
             .filter(Boolean);
 
-    const posPadrao =
-      item.posicaoCoro === "fim" || item.posicaoCoro === "final" ? "fim" : 1;
+    const posicao = item.posicaoCoro || item.posicao_coro;
+
+    let posPadrao = 1;
+
+    switch (posicao) {
+      case "fim":
+      case "final":
+      case "fim_do_hino":
+        posPadrao = "fim";
+        break;
+
+      case "apos_primeira_estrofe":
+        posPadrao = 1;
+        break;
+
+      case "apos_segunda_estrofe":
+        posPadrao = 2;
+        break;
+
+      case "apos_terceira_estrofe":
+        posPadrao = 3;
+        break;
+    }
 
     if (Array.isArray(item.coros) && item.coros.length > 0) {
       coros = item.coros
