@@ -491,7 +491,7 @@ ESTILOS DA APLICAÇÃO "PALAVRAS" (YOUTUBE TV)
   font-weight: 500;
   line-height: 1.35;
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 4;
   line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
