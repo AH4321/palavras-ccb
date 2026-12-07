@@ -412,5 +412,6 @@ export const listaVideos = [
   { title: "2026 11 29   Palavra Vídeo   DOM   10 00   Colossenses 3   IrSalvadorBuenoDasNeves SâoPaulo ÁguaRasa/Brás", youtubeId: "DgldrCxyk6w" },
   { title: "2022 01 02   Palavra Vídeo   DOM 10 00   Hebreus 10  IrSalvadorBuenoDasNeves SâoPaulo ÁguaRasa/Brás", youtubeId: "aP8VuDz6sOc" },
   { title: "2021 12 29   Palavra Vídeo   QUA 15h   Êxodo 7   IrLuizCarlosEuclydes SãoPaulo Brás", youtubeId: "198Fx7tHb7U" },
-  { title: "2021-12-22 - Santo Culto a Deus (Vídeo) - QUA 15_00 - Êxodo 33 - IrSilvanoCarlosDuarte Leme-SP VilaSãoJoão", youtubeId: "c7kVCF2sPPc" }
+  { title: "2021-12-22 - Santo Culto a Deus (Vídeo) - QUA 15_00 - Êxodo 33 - IrSilvanoCarlosDuarte Leme-SP VilaSãoJoão", youtubeId: "c7kVCF2sPPc" },
+  { title: "2026-12-02 - Palavra (Vídeo) - QUA 19_30 - Romanos 5 - IrLuizCarlosEuclydes SãoPaulo-SP Brás", youtubeId: "woMHEylTPUY" }
 ];
