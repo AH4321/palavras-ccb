@@ -415,5 +415,6 @@ export const listaVideos = [
   { title: "2021 12 22   Palavra Vídeo   QUA 15_00   Êxodo 33   IrSilvanoCarlosDuarte Leme-SP VilaSãoJoão", youtubeId: "c7kVCF2sPPc" },
   { title: "2026 12 02   Palavra Vídeo   QUA 19_30   Romanos 5   IrLuizCarlosEuclydes SãoPaulo-SP Brás", youtubeId: "woMHEylTPUY" },
   { title: "2026 12 06   Palavra Vídeo   DOM   10_00   Salmos 30   IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa/Brás", youtubeId: "MPEOM0CrO-0" },
-  { title: "2021 12 12 Palavra (Vídeo) dom 10_00h HEBREUS 10IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa_Brás", youtubeId: "swY5dK3mxTs" }
+  { title: "2021 12 12 Palavra (Vídeo) dom 10_00h HEBREUS 10IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa_Brás", youtubeId: "swY5dK3mxTs" },
+  { title: "2021 12 15 Palavra (Vídeo) qua 15_00h LUCAS 17 IrSilvanoCarlosDuarte Leme-SP VilaSãoJoão", youtubeId: "oxAcy5gifIs" }
 ];
