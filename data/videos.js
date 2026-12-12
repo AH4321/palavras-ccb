@@ -417,5 +417,5 @@ export const listaVideos = [
   { title: "2026 12 06   Palavra Vídeo   DOM   10_00   Salmos 30   IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa/Brás", youtubeId: "MPEOM0CrO-0" },
   { title: "2021 12 12 Palavra (Vídeo) dom 10_00h HEBREUS 10IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa_Brás", youtubeId: "swY5dK3mxTs" },
   { title: "2021 12 15 Palavra (Vídeo) qua 15_00h LUCAS 17 IrSilvanoCarlosDuarte Leme-SP VilaSãoJoão", youtubeId: "oxAcy5gifIs" },
-  { title: "2021 12 19 Palavra (Vídeo) dom 10_00h HEBREUS 4IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa_Brás", youtubeId: "CET8VPm7VJ0" }
+  { title: "2021 12 19 Palavra (Vídeo) dom 10_00h HEBREUS 4 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa_Brás", youtubeId: "CET8VPm7VJ0" }
 ];
