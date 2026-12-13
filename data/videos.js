@@ -419,5 +419,6 @@ export const listaVideos = [
   { title: "2021 12 15 Palavra (Vídeo) qua 15_00h LUCAS 17 IrSilvanoCarlosDuarte Leme-SP VilaSãoJoão", youtubeId: "oxAcy5gifIs" },
   { title: "2021 12 19 Palavra (Vídeo) dom 10_00h HEBREUS 4 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa_Brás", youtubeId: "CET8VPm7VJ0" },
   { title: "2021 12 08 Palavra (Vídeo) qua 15_00h I CORÍNTIOS 3 IrCláudioMarçola", youtubeId: "uEKqbTHIPzw" },
-  { title: "2021 12 05 Palavra (Vídeo) dom 10_00h COLOSSENSES 2 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa & Brás", youtubeId: "O4N-0TeHbtw" }
+  { title: "2021 12 05 Palavra (Vídeo) dom 10_00h COLOSSENSES 2 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa & Brás", youtubeId: "O4N-0TeHbtw" },
+  { title: "2021 12 01 Palavra (Vídeo) qua 15_00h LUCAS 18 IrSilvanoCarlosDuarte Leme-SP VilaSãoJoão", youtubeId: "ace6bfUwz3A" }
 ];
