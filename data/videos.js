@@ -232,7 +232,7 @@ export const listaVideos = [
   { title: "2022 12 25 Palavra Vídeo dom 10_00h Mateus 5 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa & Brás", youtubeId: "nNI2bJEcQVg" },
   { title: "2022 12 21 Palavra Vídeo qua 15 00 Lucas 10 38 IrValdirBatistaDaSilveira Matão-SP VilaSantaCruz", youtubeId: "vsAs5wZiTz8" },
   { title: "2022 11 27 Palavra Vídeo dom 10_00h Efésios 3 14 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa & Brás", youtubeId: "nykc7oMOMSQ" },
-  { title: "2022 11 20 Palavra Vídeo dom 10_00h Marcos 12 41 Milton", youtubeId: "JJWf6D3KETY" },
+  { title: "2022 11 20 Palavra Vídeo dom 10_00h Marcos 12 41 IrJoséMiltonDaSilva SãoPaulo-SP VilaRé", youtubeId: "JJWf6D3KETY" },
   { title: "2022 11 16 Palavra Vídeo qua 15_00h Pedro 5 IrCláudioMarçola", youtubeId: "ZY2v4FFoJAQ" },
   { title: "2022 05 18 Palavra Vídeo qua 15 00 João 4 IrCláudioMarçola", youtubeId: "2YAyzXdUq6c" },
   { title: "2022 05 11 Palavra Vídeo qua 15 00 Mateus 13 IrCláudioMarçola", youtubeId: "ht1ex1huSnU" },
