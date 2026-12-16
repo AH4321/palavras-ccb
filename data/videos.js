@@ -333,7 +333,7 @@ export const listaVideos = [
   { title: "2020 09 19 Palavra Vídeo 18 00 Apocalipse 12 Ir", youtubeId: "yqndPcc2SfM" },
   { title: "2020 09 13 Palavra Vídeo 18 00 Mateus 6 25 IrSilvanoCarlosDuarte Leme-SP VilaSãoJoão", youtubeId: "kP8SY1pFm-U" },
   { title: "2020 09 12 Palavra Vídeo 18 00 I Samuel 17 12 IrIsaiasGrillo SãoPaulo-SP SãoMateus SetorCarrão", youtubeId: "32WKgNL61Qc" },
-  { title: "2020 09 09 Palavra Vídeo 20_00h Daniel 6 Ir", youtubeId: "SQO8bNcrqa4" },
+  { title: "2020 09 09 Palavra Vídeo 20_00h Daniel 6 IrEdesonFigueiredoCastanho Osasco-SP km18", youtubeId: "SQO8bNcrqa4" },
   { title: "2020 09 02 Palavra Vídeo 20_00h II Pedro 3 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa & Brás", youtubeId: "tD2k8hJu5Mo" },
   { title: "2020 08 30 Palavra Vídeo 18 00 Josué 3 IrLaércioSantim", youtubeId: "po76xjARndw" },
   { title: "2020 08 30 Palavra Vídeo 10 00 Mateus 10 16 IrHélioBiancoBaptista Dracena-SP-Centro & SP-Brás", youtubeId: "A0Fs8a5JAYc" },
