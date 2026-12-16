@@ -179,7 +179,7 @@ export const listaVideos = [
   { title: "2024 01 17 Palavra Vídeo qua 15_00h Hebreus 12 IrLuizCarlosEuclydes SãoPaulo-SP Brás", youtubeId: "M8GaQFJEXIs" },
   { title: "2024 01 10 Palavra Vídeo qua 15_00h Filipenses 4 IrHélioBiancoBaptista Dracena-SP-Centro & SP-Brás", youtubeId: "cFAzhZADTf4" },
   { title: "2024 01 03 Palavra Vídeo qua 15_00h Provérbios 25 IrLuizCarlosEuclydes SãoPaulo-SP Brás", youtubeId: "WgvRCDiST4k" },
-  { title: "2023 12 27 Palavra Vídeo qua 15 00 João 13 Ir", youtubeId: "vxJrhwvL8ps" },
+  { title: "2023 12 27 Palavra Vídeo qua 15 00 João 13 IrVladimirLuizPereiraCampanhola Pindamonhangaba-SP AltoDoCardoso", youtubeId: "vxJrhwvL8ps" },
   { title: "2023 12 20 Palavra Vídeo qua 15_00h Provérbios 17 IrLuizCarlosEuclydes SãoPaulo-SP Brás", youtubeId: "50yKzHLx22M" },
   { title: "2023 12 13 Palavra Vídeo qua 15 00 Efésios 1 IrLuizCarlosEuclydes SãoPaulo-SP Brás", youtubeId: "qScYcEUn2Aw" },
   { title: "2023 12 06 Palavra Vídeo qua 15_00h Romanos 7 IrLuizCarlosEuclydes SãoPaulo-SP Brás", youtubeId: "wGLGYwqmvf4" },
