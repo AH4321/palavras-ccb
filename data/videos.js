@@ -219,7 +219,7 @@ export const listaVideos = [
   { title: "2023 04 12 Palavra Vídeo qua 15_00h Romanos 6 IrLuizCarlosEuclydes SãoPaulo-SP Brás", youtubeId: "e1oUfG7_ktc" },
   { title: "2023 04 02 Palavra Vídeo dom 10_00h Josué 1 IrHélioBiancoBaptista Dracena-SP-Centro & SP-Brás", youtubeId: "21U0bYM67vk" },
   { title: "2023 03 26 Palavra Vídeo dom 10_00h Hebreus 10 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa & Brás", youtubeId: "uJK6ncTrVC4" },
-  { title: "2023 03 15 Palavra Vídeo qua 15_00h Romanos 12 Ir", youtubeId: "AayqSyH78As" },
+  { title: "2023 03 15 Palavra Vídeo qua 15_00h Romanos 12 IrJoãoDeSouzaAssis SãoPaulo-SP VilaBancária", youtubeId: "AayqSyH78As" },
   { title: "2023 03 12 Palavra Vídeo dom 10_00h Mateus 6 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa & Brás", youtubeId: "XtI73q_aVrI" },
   { title: "2023 03 01 Palavra Vídeo qua 15_00h Mateus 12 33 IrCláudioMarçola", youtubeId: "i1MMTxlOf7s" },
   { title: "2023 02 22 Palavra Vídeo qua 15_00h Marcos 14 32 IrCláudioMarçola", youtubeId: "xudjXLgk0HU" },
