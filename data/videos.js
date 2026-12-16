@@ -208,7 +208,7 @@ export const listaVideos = [
   { title: "2023 06 14 Palavra Vídeo qua 15 00 I Tessalonicenses 5 IrLuizCarlosEuclydes SãoPaulo-SP Brás", youtubeId: "P3-hKEKN84s" },
   { title: "2023 05 31 Palavra Vídeo qua 15 00 Romanos 4 IrLuizCarlosEuclydes SãoPaulo-SP Brás", youtubeId: "jXvo-DLvtTQ" },
   { title: "2023 05 28 Palavra Vídeo dom 10_00h Jó 29 IrJoséSilvioMesquitaDoNascimento Guarulhos-SP VilaNova & MogiDasCruzes-SP Centro", youtubeId: "ZbpUlkAUAXk" },
-  { title: "2023 05 24 Palavra Vídeo qua 15 00 Jó 42 Ir", youtubeId: "n0hLDl4vn6c" },
+  { title: "2023 05 24 Palavra Vídeo qua 15 00 Jó 42 IrVladimirLuizPereiraCampanhola Pindamonhangaba-SP AltoDoCardoso", youtubeId: "n0hLDl4vn6c" },
   { title: "2023 05 17 Palavra Vídeo qua 15 00 Mateus 5 13 IrLuizCarlosEuclydes SãoPaulo-SP Brás", youtubeId: "ZjnDQ06S9KI" },
   { title: "2023 05 14 Palavra Vídeo dom 10_00h Tiago 5 7 IrMaurícioMarques Guarulhos-SP Gopouva", youtubeId: "ps1t7SGV8P4" },
   { title: "2023 05 10 Palavra Vídeo qua 15_00h Mateus 5 IrCláudioMarçola", youtubeId: "uli8OxsDY9A" },
