@@ -148,6 +148,27 @@ function garantirFocoInicialModulo(moduloInfo) {
   }
 }
 
+// Nas listas da Biblia e do Hinario, as setas laterais percorrem os cartoes
+// em ordem, inclusive quando o foco comeca no botao Menu do cabecalho.
+function moverHorizontalNaLista(moduloInfo, direcao) {
+  const raiz = moduloInfo?.raiz;
+  if (!raiz) return false;
+  const leitura = raiz.id === "tela-leitura" || raiz.id === "hinos-tela-leitura";
+  if (leitura) return false;
+  const area = raiz.querySelector("main");
+  if (!area) return false;
+  const cartoes = Array.from(area.querySelectorAll(
+    ".btn-livro-compacto, .btn-capitulo-card, .hino-card-btn, .hino-frase-card, .busca-ref-link"
+  )).filter(estaVisivel);
+  if (!cartoes.length) return false;
+  const atual = document.activeElement;
+  const indice = cartoes.indexOf(atual);
+  let proximo;
+  if (indice < 0) proximo = direcao === "ArrowLeft" ? cartoes.length - 1 : 0;
+  else proximo = (indice + (direcao === "ArrowRight" ? 1 : -1) + cartoes.length) % cartoes.length;
+  aplicarFocoComDestaque(cartoes[proximo], { scrollIntoView: true });
+  return true;
+}
 function moverFocoDirecional(raiz, direcao) {
   const itens = obterItensFocaveis(raiz);
   if (!itens.length) return false;
@@ -357,7 +378,7 @@ function executarComandoGamepad(acao) {
         document.getElementById(leitura.modulo === "biblia" ? "btn-cap-anterior" : "btn-hino-anterior")?.click();
         return;
       }
-      moverFocoDirecional(moduloInfo.raiz, "ArrowLeft");
+      if (!moverHorizontalNaLista(moduloInfo, "ArrowLeft")) moverFocoDirecional(moduloInfo.raiz, "ArrowLeft");
       return;
     }
     if (acao === "right") {
@@ -365,7 +386,7 @@ function executarComandoGamepad(acao) {
         document.getElementById(leitura.modulo === "biblia" ? "btn-cap-proximo" : "btn-hino-proximo")?.click();
         return;
       }
-      moverFocoDirecional(moduloInfo.raiz, "ArrowRight");
+      if (!moverHorizontalNaLista(moduloInfo, "ArrowRight")) moverFocoDirecional(moduloInfo.raiz, "ArrowRight");
       return;
     }
     if (acao === "prev") {
@@ -513,7 +534,9 @@ export function inicializarTeclado() {
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
         e.preventDefault();
         e.stopImmediatePropagation();
-        const moveu = moverFocoDirecional(moduloInfo.raiz, e.key);
+        const moveu = (e.key === "ArrowLeft" || e.key === "ArrowRight")
+          ? moverHorizontalNaLista(moduloInfo, e.key) || moverFocoDirecional(moduloInfo.raiz, e.key)
+          : moverFocoDirecional(moduloInfo.raiz, e.key);
         // Se o foco estiver no Menu e nao houver item lateral, entrar na grade.
         if (!moveu && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
           const area = moduloInfo.raiz.querySelector("main");
