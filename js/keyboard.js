@@ -353,7 +353,7 @@ function executarComandoGamepad(acao) {
       return;
     }
     if (acao === "left") {
-      if (leitura && !focoNoHeader) {
+      if (leitura) {
         document.getElementById(leitura.modulo === "biblia" ? "btn-cap-anterior" : "btn-hino-anterior")?.click();
         return;
       }
@@ -361,7 +361,7 @@ function executarComandoGamepad(acao) {
       return;
     }
     if (acao === "right") {
-      if (leitura && !focoNoHeader) {
+      if (leitura) {
         document.getElementById(leitura.modulo === "biblia" ? "btn-cap-proximo" : "btn-hino-proximo")?.click();
         return;
       }
@@ -497,8 +497,9 @@ export function inicializarTeclado() {
         }
       }
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-        if (leitura && !focoNoHeader) {
+        if (leitura) {
           e.preventDefault();
+          e.stopImmediatePropagation();
           document
             .getElementById(
               e.key === "ArrowLeft"
@@ -511,7 +512,15 @@ export function inicializarTeclado() {
       }
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
         e.preventDefault();
-        moverFocoDirecional(moduloInfo.raiz, e.key);
+        e.stopImmediatePropagation();
+        const moveu = moverFocoDirecional(moduloInfo.raiz, e.key);
+        // Se o foco estiver no Menu e nao houver item lateral, entrar na grade.
+        if (!moveu && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+          const area = moduloInfo.raiz.querySelector("main");
+          const itens = obterItensFocaveis(area);
+          const alvo = itens.find(el => el.tagName !== "INPUT");
+          if (alvo) aplicarFocoComDestaque(alvo, { scrollIntoView: true });
+        }
       }
       return;
     }
