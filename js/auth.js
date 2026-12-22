@@ -5,11 +5,12 @@ export function autenticar(event) {
   if (event) {
     event.preventDefault();
   }
+
   const inputField = document.getElementById("password-input");
   const input = inputField ? inputField.value.trim() : "";
   const errorMsg = document.getElementById("login-error");
 
-  if (input.toLowerCase() === state.SENHA_USUARIO.toLowerCase()) {
+  if (input.toLowerCase() === String(state.SENHA_USUARIO || "").toLowerCase()) {
     const loginOverlay = document.getElementById("login-overlay");
     const menuOverlay = document.getElementById("menu-overlay");
 
@@ -33,11 +34,12 @@ export function verificarSenhaAdmin(event) {
   if (event) {
     event.preventDefault();
   }
+
   const inputField = document.getElementById("admin-password-input");
   const input = inputField ? inputField.value.trim() : "";
   const errorMsg = document.getElementById("admin-auth-error");
 
-  if (input.toLowerCase() === state.SENHA_ADMIN.toLowerCase()) {
+  if (input.toLowerCase() === String(state.SENHA_ADMIN || "").toLowerCase()) {
     const authOverlay = document.getElementById("admin-auth-overlay");
     const adminMenu = document.getElementById("admin-menu-overlay");
 
@@ -50,6 +52,7 @@ export function verificarSenhaAdmin(event) {
       primeiroBtn?.focus();
     }, 30);
   } else if (errorMsg) {
+    errorMsg.innerText = "Senha de administrador incorreta!";
     errorMsg.style.display = "block";
   }
 }

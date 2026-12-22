@@ -1,6 +1,6 @@
 /* ==========================================
-GESTOR DE NAVEGAÇÃO POR TECLADO E CONTROLE USB
-========================================== */
+   GESTOR DE NAVEGAÇÃO POR TECLADO E CONTROLE USB
+   ========================================== */
 import { state } from "./state.js";
 import { listaVideos } from "../data/videos.js";
 import { tocarVideo, focarCartaoVideo, fecharPlayerFullscreen } from "./player.js";
@@ -8,11 +8,17 @@ import { voltarParaMenu, voltarParaAdminMenu } from "./menu.js";
 
 const GAMEPAD_DEADZONE = 0.55;
 const GAMEPAD_REPEAT_DELAY_MS = 190;
+
 let gamepadLoopId = null;
 let ultimoDisparoGamepad = {};
+let ultimoModuloChave = "";
 
 function estaVisivel(el) {
-  return Boolean(el && window.getComputedStyle(el).display !== "none");
+  if (!el) return false;
+  const style = window.getComputedStyle(el);
+  if (style.display === "none" || style.visibility === "hidden") return false;
+  const rect = el.getBoundingClientRect();
+  return rect.width > 0 && rect.height > 0;
 }
 
 function obterIdVideo(video) {
@@ -72,7 +78,7 @@ function focarPrimeiroCartaoVisivel(listaExibida) {
     if (obterIdVideo(listaVideos[i]) === alvoId) {
       state.kbPlaylistIndex = i;
       focarCartaoVideo(i);
-      if (cards[i]) cards[i].focus();
+      if (cards[i]) aplicarFocoComDestaque(cards[i], { scrollIntoView: true });
       break;
     }
   }
@@ -84,11 +90,13 @@ function obterModuloAtivo() {
     const telaAtiva = biblia.querySelector(".biblia-tela.ativa") || biblia;
     return { modulo: "biblia", raiz: telaAtiva };
   }
+
   const hinos = document.getElementById("hinos-container");
   if (estaVisivel(hinos)) {
     const telaAtiva = hinos.querySelector(".hinos-tela.ativa") || hinos;
     return { modulo: "hinos", raiz: telaAtiva };
   }
+
   return null;
 }
 
@@ -106,13 +114,46 @@ function obterItensFocaveis(raiz) {
   ].join(", ");
 
   return Array.from(raiz.querySelectorAll(seletor)).filter((el) => {
+    if (el.closest('[style*="display: none"]')) return false;
     const rect = el.getBoundingClientRect();
+    const style = window.getComputedStyle(el);
     return (
       rect.width > 0 &&
       rect.height > 0 &&
-      window.getComputedStyle(el).visibility !== "hidden"
+      style.display !== "none" &&
+      style.visibility !== "hidden"
     );
   });
+}
+
+function garantirFocoInicialModulo(moduloInfo) {
+  if (!moduloInfo) {
+    ultimoModuloChave = "";
+    return;
+  }
+
+  const chave = `${moduloInfo.modulo}:${moduloInfo.raiz.id || ""}`;
+  if (chave === ultimoModuloChave) return;
+  ultimoModuloChave = chave;
+
+  const emLeituraBiblia =
+    moduloInfo.modulo === "biblia" && moduloInfo.raiz.id === "tela-leitura";
+  const emLeituraHinos =
+    moduloInfo.modulo === "hinos" && moduloInfo.raiz.id === "hinos-tela-leitura";
+
+  if (emLeituraBiblia || emLeituraHinos) return;
+
+  const ativo = document.activeElement;
+  if (ativo && moduloInfo.raiz.contains(ativo) && ativo !== document.body) {
+    ativo.classList.add("kb-focus");
+    return;
+  }
+
+  const itens = obterItensFocaveis(moduloInfo.raiz);
+  const alvo = itens.find((el) => el.tagName !== "INPUT") || itens[0];
+  if (alvo) {
+    aplicarFocoComDestaque(alvo, { preventScroll: true });
+  }
 }
 
 function moverFocoDirecional(raiz, direcao) {
@@ -198,14 +239,15 @@ function rolarAreaLeitura(deltaY) {
     hinosArea.scrollBy({ top: deltaY, behavior: "smooth" });
     return true;
   }
+
   return false;
 }
 
 function tratarEscape(e) {
   const playerOverlay = document.getElementById("fullscreen-player-overlay");
   if (estaVisivel(playerOverlay)) {
-    e.preventDefault();
-    e.stopImmediatePropagation();
+    e?.preventDefault();
+    e?.stopImmediatePropagation();
     fecharPlayerFullscreen();
     return true;
   }
@@ -213,8 +255,8 @@ function tratarEscape(e) {
   const formVideos = document.getElementById("admin-form-overlay");
   const formSenhas = document.getElementById("admin-passwords-overlay");
   if (estaVisivel(formVideos) || estaVisivel(formSenhas)) {
-    e.preventDefault();
-    e.stopImmediatePropagation();
+    e?.preventDefault();
+    e?.stopImmediatePropagation();
     voltarParaAdminMenu();
     return true;
   }
@@ -223,8 +265,8 @@ function tratarEscape(e) {
   const adminAuth = document.getElementById("admin-auth-overlay");
   const placeholder = document.getElementById("placeholder-overlay");
   if (estaVisivel(adminMenu) || estaVisivel(adminAuth) || estaVisivel(placeholder)) {
-    e.preventDefault();
-    e.stopImmediatePropagation();
+    e?.preventDefault();
+    e?.stopImmediatePropagation();
     voltarParaMenu();
     window.history.replaceState({ page: "main" }, "", "");
     return true;
@@ -234,14 +276,14 @@ function tratarEscape(e) {
   if (estaVisivel(appContainer)) {
     const searchBox = document.getElementById("search-input");
     if (document.activeElement === searchBox && searchBox && searchBox.value.trim() !== "") {
-      e.preventDefault();
-      e.stopImmediatePropagation();
+      e?.preventDefault();
+      e?.stopImmediatePropagation();
       searchBox.value = "";
       searchBox.dispatchEvent(new Event("input", { bubbles: true }));
       return true;
     }
-    e.preventDefault();
-    e.stopImmediatePropagation();
+    e?.preventDefault();
+    e?.stopImmediatePropagation();
     voltarParaMenu();
     window.history.replaceState({ page: "main" }, "", "");
     return true;
@@ -254,19 +296,19 @@ function tratarEscape(e) {
     const telaBusca = document.getElementById("tela-resultados-busca");
 
     if (telaLeitura?.classList.contains("ativa")) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
+      e?.preventDefault();
+      e?.stopImmediatePropagation();
       document.getElementById("btn-voltar-capitulos")?.click();
       return true;
     }
     if (telaCapitulos?.classList.contains("ativa") || telaBusca?.classList.contains("ativa")) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
+      e?.preventDefault();
+      e?.stopImmediatePropagation();
       document.getElementById("btn-voltar-livros")?.click();
       return true;
     }
-    e.preventDefault();
-    e.stopImmediatePropagation();
+    e?.preventDefault();
+    e?.stopImmediatePropagation();
     voltarParaMenu();
     window.history.replaceState({ page: "main" }, "", "");
     return true;
@@ -276,13 +318,13 @@ function tratarEscape(e) {
   if (estaVisivel(hinosContainer)) {
     const telaLeitura = document.getElementById("hinos-tela-leitura");
     if (telaLeitura?.classList.contains("ativa")) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
+      e?.preventDefault();
+      e?.stopImmediatePropagation();
       document.getElementById("btn-hinos-voltar-lista")?.click();
       return true;
     }
-    e.preventDefault();
-    e.stopImmediatePropagation();
+    e?.preventDefault();
+    e?.stopImmediatePropagation();
     voltarParaMenu();
     window.history.replaceState({ page: "main" }, "", "");
     return true;
@@ -291,10 +333,21 @@ function tratarEscape(e) {
   return false;
 }
 
+function lerHatSwitch(axisVal) {
+  if (typeof axisVal !== "number" || Number.isNaN(axisVal) || axisVal > 1.2) {
+    return { up: false, down: false, left: false, right: false };
+  }
+  return {
+    up: axisVal <= -0.7 || (axisVal > 0.7 && axisVal < 1.1),
+    right: axisVal >= -0.8 && axisVal <= -0.4,
+    down: axisVal >= -0.2 && axisVal <= 0.2,
+    left: axisVal >= 0.4 && axisVal <= 0.8
+  };
+}
+
 function executarComandoGamepad(acao) {
   const ativo = document.activeElement;
-  const emInput =
-    ativo && (ativo.tagName === "INPUT" || ativo.tagName === "TEXTAREA");
+  const emInput = ativo && (ativo.tagName === "INPUT" || ativo.tagName === "TEXTAREA");
 
   if (acao === "back" && emInput) {
     ativo.blur();
@@ -303,6 +356,8 @@ function executarComandoGamepad(acao) {
 
   const moduloInfo = obterModuloAtivo();
   if (moduloInfo) {
+    garantirFocoInicialModulo(moduloInfo);
+
     const emLeituraBiblia =
       moduloInfo.modulo === "biblia" && moduloInfo.raiz.id === "tela-leitura";
     const emLeituraHinos =
@@ -354,6 +409,27 @@ function executarComandoGamepad(acao) {
       else rolarAreaLeitura(420);
       return;
     }
+    if (acao === "ok") {
+      if (ativo && moduloInfo.raiz.contains(ativo) && ativo !== document.body) {
+        if (ativo.tagName === "INPUT") {
+          moverFocoDirecional(moduloInfo.raiz, "ArrowDown");
+        } else {
+          ativo.click();
+        }
+      } else {
+        const itens = obterItensFocaveis(moduloInfo.raiz);
+        const alvo = itens.find((el) => el.tagName !== "INPUT") || itens[0];
+        if (alvo) {
+          aplicarFocoComDestaque(alvo);
+          alvo.click();
+        }
+      }
+      return;
+    }
+    if (acao === "back") {
+      tratarEscape(null);
+      return;
+    }
   }
 
   const mapaTecla = {
@@ -380,33 +456,35 @@ function lerGamepad() {
 
   if (gp) {
     const agora = performance.now();
+    const hat = lerHatSwitch(gp.axes?.[9]);
+
     const comandos = [
       {
         id: "up",
-        ativo: Boolean(gp.buttons[12]?.pressed) || (gp.axes[1] ?? 0) < -GAMEPAD_DEADZONE
+        ativo: Boolean(gp.buttons?.[12]?.pressed) || (gp.axes?.[1] ?? 0) < -GAMEPAD_DEADZONE || hat.up
       },
       {
         id: "down",
-        ativo: Boolean(gp.buttons[13]?.pressed) || (gp.axes[1] ?? 0) > GAMEPAD_DEADZONE
+        ativo: Boolean(gp.buttons?.[13]?.pressed) || (gp.axes?.[1] ?? 0) > GAMEPAD_DEADZONE || hat.down
       },
       {
         id: "left",
-        ativo: Boolean(gp.buttons[14]?.pressed) || (gp.axes[0] ?? 0) < -GAMEPAD_DEADZONE
+        ativo: Boolean(gp.buttons?.[14]?.pressed) || (gp.axes?.[0] ?? 0) < -GAMEPAD_DEADZONE || hat.left
       },
       {
         id: "right",
-        ativo: Boolean(gp.buttons[15]?.pressed) || (gp.axes[0] ?? 0) > GAMEPAD_DEADZONE
+        ativo: Boolean(gp.buttons?.[15]?.pressed) || (gp.axes?.[0] ?? 0) > GAMEPAD_DEADZONE || hat.right
       },
       {
         id: "ok",
-        ativo: Boolean(gp.buttons[0]?.pressed) || Boolean(gp.buttons[9]?.pressed)
+        ativo: Boolean(gp.buttons?.[0]?.pressed) || Boolean(gp.buttons?.[2]?.pressed) || Boolean(gp.buttons?.[9]?.pressed)
       },
       {
         id: "back",
-        ativo: Boolean(gp.buttons[1]?.pressed) || Boolean(gp.buttons[8]?.pressed)
+        ativo: Boolean(gp.buttons?.[1]?.pressed) || Boolean(gp.buttons?.[3]?.pressed) || Boolean(gp.buttons?.[8]?.pressed)
       },
-      { id: "prev", ativo: Boolean(gp.buttons[4]?.pressed) },
-      { id: "next", ativo: Boolean(gp.buttons[5]?.pressed) }
+      { id: "prev", ativo: Boolean(gp.buttons?.[4]?.pressed) || Boolean(gp.buttons?.[6]?.pressed) },
+      { id: "next", ativo: Boolean(gp.buttons?.[5]?.pressed) || Boolean(gp.buttons?.[7]?.pressed) }
     ];
 
     for (const cmd of comandos) {
@@ -461,6 +539,7 @@ export function inicializarTeclado() {
 
     const moduloInfo = obterModuloAtivo();
     if (moduloInfo) {
+      garantirFocoInicialModulo(moduloInfo);
       if (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "ArrowLeft" || e.key === "ArrowRight") {
         const emLeituraBiblia =
           moduloInfo.modulo === "biblia" && moduloInfo.raiz.id === "tela-leitura";
@@ -474,6 +553,8 @@ export function inicializarTeclado() {
       }
       return;
     }
+
+    ultimoModuloChave = "";
 
     const appContainer = document.getElementById("app-container");
     if (estaVisivel(appContainer)) {
@@ -662,6 +743,7 @@ export function inicializarTeclado() {
 export const initKeyboard = inicializarTeclado;
 
 export function focarMenuPrincipal() {
+  ultimoModuloChave = "";
   const menuOverlay = document.getElementById("menu-overlay");
   if (!menuOverlay) return;
 
