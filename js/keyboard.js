@@ -156,7 +156,6 @@ function moverHorizontalCabecalho(moduloInfo, direcao) {
   const ativo = document.activeElement;
   const cabecalho = raiz?.querySelector("header");
   if (!cabecalho || !cabecalho.contains(ativo)) return false;
-  if (ativo?.matches("input, textarea")) return false;
   const itens = obterItensFocaveis(cabecalho);
   if (itens.length < 2) return false;
   const indice = itens.indexOf(ativo);
@@ -373,7 +372,8 @@ function executarComandoControle(acao) {
   if (moduloInfo) {
     garantirFocoInicialModulo(moduloInfo);
     const leitura = obterAreaLeituraAtiva();
-    const focoNoHeader = ativo && moduloInfo.raiz.querySelector("header")?.contains(ativo);
+    const focoAtual = document.activeElement;
+    const focoNoHeader = focoAtual && moduloInfo.raiz.querySelector("header")?.contains(focoAtual);
 
     if (acao === "up") {
       if (leitura && !focoNoHeader && leitura.area.scrollTop > 12) {
@@ -390,6 +390,10 @@ function executarComandoControle(acao) {
       return;
     }
     if (acao === "left") {
+      if (leitura && focoNoHeader) {
+        moverHorizontalCabecalho(moduloInfo, "ArrowLeft");
+        return;
+      }
       if (leitura) {
         document.getElementById(leitura.modulo === "biblia" ? "btn-cap-anterior" : "btn-hino-anterior")?.click();
         return;
@@ -398,6 +402,10 @@ function executarComandoControle(acao) {
       return;
     }
     if (acao === "right") {
+      if (leitura && focoNoHeader) {
+        moverHorizontalCabecalho(moduloInfo, "ArrowRight");
+        return;
+      }
       if (leitura) {
         document.getElementById(leitura.modulo === "biblia" ? "btn-cap-proximo" : "btn-hino-proximo")?.click();
         return;
@@ -509,12 +517,9 @@ export function inicializarTeclado() {
       (elAtivo.tagName === "INPUT" || elAtivo.tagName === "TEXTAREA") &&
       elAtivo.id !== "search-input";
 
-    if (
-      emCampoTexto &&
-      (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "Home" || e.key === "End")
-    ) {
-      return;
-    }
+    // Em campos de busca da Biblia/Hinario, as setas laterais mudam o foco.
+    // Home e End continuam editando o texto normalmente.
+    if (emCampoTexto && (e.key === "Home" || e.key === "End")) return;
 
     const moduloInfo = obterModuloAtivo();
     if (moduloInfo) {
@@ -537,6 +542,10 @@ export function inicializarTeclado() {
         if (leitura) {
           e.preventDefault();
           e.stopImmediatePropagation();
+          if (focoNoHeader) {
+            moverHorizontalCabecalho(moduloInfo, e.key);
+            return;
+          }
           document
             .getElementById(
               e.key === "ArrowLeft"
