@@ -7,7 +7,7 @@ const ESCALA_PASSO = 0.1;
 let todosItens = [];
 let listaHinos = [];
 let listaCoros = [];
-let grupoLeituraAtual = "hino"; // "hino" | "coro"
+let grupoLeituraAtual = "hino";
 let indiceLeituraAtual = -1;
 let escalaFonte = 1.0;
 
@@ -53,20 +53,9 @@ function limparBarrasBusca() {
 }
 
 function normalizarPosicao(valor, fallback = 1) {
-  if (
-    valor === "fim" ||
-    valor === "final" ||
-    valor === "fim_do_hino"
-  ) {
-    return "fim";
-  }
-
+  if (valor === "fim" || valor === "final" || valor === "fim_do_hino") return "fim";
   const num = Number(valor);
-
-  if (Number.isInteger(num) && num >= 1) {
-    return num;
-  }
-
+  if (Number.isInteger(num) && num >= 1) return num;
   return fallback;
 }
 
@@ -79,10 +68,7 @@ function normalizarItemDados(item) {
     item.blocos.forEach((b) => {
       const texto = (b.versos || []).join("\n");
       if (b.tipo === "refrao") {
-        coros.push({
-          texto,
-          aposEstrofe: estrofes.length > 0 ? estrofes.length : 1
-        });
+        coros.push({ texto, aposEstrofe: estrofes.length > 0 ? estrofes.length : 1 });
       } else {
         estrofes.push(texto);
       }
@@ -91,80 +77,47 @@ function normalizarItemDados(item) {
     estrofes =
       Array.isArray(item.estrofes) && item.estrofes.length > 0
         ? item.estrofes
-        : String(item.letra || "")
-            .split(/\n\s*\n/)
-            .map((s) => s.trim())
-            .filter(Boolean);
+        : String(item.letra || "").split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
 
     const posicao = item.posicaoCoro || item.posicao_coro;
-
     let posPadrao = 1;
-
     switch (posicao) {
       case "fim":
       case "final":
       case "fim_do_hino":
         posPadrao = "fim";
         break;
-
-      case "apos_primeira_estrofe":
-        posPadrao = 1;
-        break;
-
       case "apos_segunda_estrofe":
         posPadrao = 2;
         break;
-
       case "apos_terceira_estrofe":
         posPadrao = 3;
         break;
+      default:
+        posPadrao = 1;
     }
 
     if (Array.isArray(item.coros) && item.coros.length > 0) {
       coros = item.coros
-        .map((c) => {
-          if (typeof c === "string") {
-            return { texto: c, aposEstrofe: posPadrao };
-          }
-          return {
-            texto: c && c.texto ? String(c.texto) : "",
-            aposEstrofe: normalizarPosicao(
-              c && c.aposEstrofe !== undefined ? c.aposEstrofe : posPadrao,
-              posPadrao
-            )
-          };
-        })
+        .map((c) => (typeof c === "string"
+          ? { texto: c, aposEstrofe: posPadrao }
+          : {
+              texto: c?.texto ? String(c.texto) : "",
+              aposEstrofe: normalizarPosicao(c?.aposEstrofe !== undefined ? c.aposEstrofe : posPadrao, posPadrao)
+            }))
         .filter((c) => c.texto.trim().length > 0);
     } else if (item.coro && String(item.coro).trim()) {
-      coros = [
-        {
-          texto: String(item.coro),
-          aposEstrofe: posPadrao
-        }
-      ];
+      coros = [{ texto: String(item.coro), aposEstrofe: posPadrao }];
     }
   }
 
-  return {
-    ...item,
-    tipo,
-    estrofes,
-    coros
-  };
+  return { ...item, tipo, estrofes, coros };
 }
 
 function destacarPalavras(texto, termoBruto, converterQuebras = true) {
-  const formatar = (str) =>
-    converterQuebras ? escaparHtml(str).replace(/\n/g, "<br>") : escaparHtml(str);
-
-  const palavrasNorm = normalizar(termoBruto)
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-
-  if (!palavrasNorm.length) {
-    return formatar(texto);
-  }
+  const formatar = (str) => (converterQuebras ? escaparHtml(str).replace(/\n/g, "<br>") : escaparHtml(str));
+  const palavrasNorm = normalizar(termoBruto).trim().split(/\s+/).filter(Boolean);
+  if (!palavrasNorm.length) return formatar(texto);
 
   const mapaChars = [];
   const mapaIndices = [];
@@ -175,7 +128,6 @@ function destacarPalavras(texto, termoBruto, converterQuebras = true) {
       mapaIndices.push(i);
     }
   }
-
   const textoNorm = mapaChars.join("");
   const intervalos = [];
 
@@ -192,17 +144,13 @@ function destacarPalavras(texto, termoBruto, converterQuebras = true) {
   }
 
   if (!intervalos.length) return formatar(texto);
-
   intervalos.sort((a, b) => a[0] - b[0]);
   const mesclados = [intervalos[0]];
   for (let i = 1; i < intervalos.length; i++) {
     const ultimo = mesclados[mesclados.length - 1];
     const atual = intervalos[i];
-    if (atual[0] <= ultimo[1]) {
-      ultimo[1] = Math.max(ultimo[1], atual[1]);
-    } else {
-      mesclados.push(atual);
-    }
+    if (atual[0] <= ultimo[1]) ultimo[1] = Math.max(ultimo[1], atual[1]);
+    else mesclados.push(atual);
   }
 
   let out = "";
@@ -218,8 +166,8 @@ function destacarPalavras(texto, termoBruto, converterQuebras = true) {
 }
 
 function mostrarTela(tela) {
-  telaLista.classList.toggle("ativa", tela === "lista");
-  telaLeitura.classList.toggle("ativa", tela === "leitura");
+  telaLista?.classList.toggle("ativa", tela === "lista");
+  telaLeitura?.classList.toggle("ativa", tela === "leitura");
 }
 
 export function fecharHinos() {
@@ -229,85 +177,45 @@ export function fecharHinos() {
 
 export async function iniciarHinos() {
   mostrarTela("lista");
-
   if (todosItens.length > 0) {
     renderizarResultados();
     return;
   }
-
   areaLista.innerHTML = `<div class="hinos-status">Carregando hinário...</div>`;
   try {
     const resp = await fetch(CAMINHO_HINOS);
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const dados = await resp.json();
     todosItens = Array.isArray(dados) ? dados.map(normalizarItemDados) : [];
-
-    listaHinos = todosItens
-      .filter((item) => item.tipo === "hino")
-      .sort((a, b) => Number(a.numero) - Number(b.numero));
-
-    listaCoros = todosItens
-      .filter((item) => item.tipo === "coro")
-      .sort((a, b) => Number(a.numero) - Number(b.numero));
-
+    listaHinos = todosItens.filter((item) => item.tipo === "hino").sort((a, b) => Number(a.numero) - Number(b.numero));
+    listaCoros = todosItens.filter((item) => item.tipo === "coro").sort((a, b) => Number(a.numero) - Number(b.numero));
     renderizarResultados();
   } catch (err) {
     console.error("Erro ao carregar hinário:", err);
-    areaLista.innerHTML = `
-      <div class="hinos-status">
-        <strong>Não foi possível carregar o hinário.</strong><br><br>
-        Verifique se o arquivo <code>data/hinos.json</code> está na pasta <code>data/</code>.
-      </div>
-    `;
+    areaLista.innerHTML = `<div class="hinos-status"><strong>Não foi possível carregar o hinário.</strong></div>`;
   }
 }
 
 function obterEstrofesItem(item) {
-  if (Array.isArray(item.estrofes) && item.estrofes.length > 0) {
-    return item.estrofes;
-  }
-  return String(item.letra || "")
-    .split(/\n\s*\n/)
-    .map((s) => s.trim())
-    .filter(Boolean);
+  if (Array.isArray(item.estrofes) && item.estrofes.length > 0) return item.estrofes;
+  return String(item.letra || "").split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
 }
 
 function obterCorosItem(item) {
   if (Array.isArray(item.coros)) return item.coros;
-  if (item.coro && String(item.coro).trim()) {
-    return [{ texto: String(item.coro), aposEstrofe: 1 }];
-  }
+  if (item.coro && String(item.coro).trim()) return [{ texto: String(item.coro), aposEstrofe: 1 }];
   return [];
 }
 
-function filtrarPorHino(termoBruto) {
+function filtrarColecao(colecao, tipo, termoBruto) {
   const termoNorm = normalizar(termoBruto);
   const ehNumero = /^\d+$/.test(termoBruto);
-
-  return listaHinos
-    .map((hino, idx) => ({ item: hino, index: idx, tipo: "hino" }))
+  return colecao
+    .map((item, idx) => ({ item, index: idx, tipo }))
     .filter(({ item }) => {
       if (!termoNorm) return true;
       const numStr = String(item.numero || "");
-      if (ehNumero) {
-        return numStr === termoBruto || numStr.startsWith(termoBruto);
-      }
-      return normalizar(`${item.numero} ${item.titulo || ""}`).includes(termoNorm);
-    });
-}
-
-function filtrarPorCoro(termoBruto) {
-  const termoNorm = normalizar(termoBruto);
-  const ehNumero = /^\d+$/.test(termoBruto);
-
-  return listaCoros
-    .map((coro, idx) => ({ item: coro, index: idx, tipo: "coro" }))
-    .filter(({ item }) => {
-      if (!termoNorm) return true;
-      const numStr = String(item.numero || "");
-      if (ehNumero) {
-        return numStr === termoBruto || numStr.startsWith(termoBruto);
-      }
+      if (ehNumero) return numStr === termoBruto || numStr.startsWith(termoBruto);
       return normalizar(`${item.numero} ${item.titulo || ""}`).includes(termoNorm);
     });
 }
@@ -316,143 +224,77 @@ function buscarFrasesNosItens(termoBruto) {
   const termoNorm = normalizar(termoBruto).trim();
   const palavras = termoNorm.split(/\s+/).filter(Boolean);
   if (!palavras.length) return [];
-
   const resultados = [];
 
-  const processarColecao = (colecao, tipo) => {
+  const processar = (colecao, tipo) => {
     colecao.forEach((item, index) => {
-      const estrofes = obterEstrofesItem(item);
-
-      estrofes.forEach((estrofe, idxEstrofe) => {
+      obterEstrofesItem(item).forEach((estrofe, idxEstrofe) => {
         estrofe.split("\n").forEach((verso) => {
           const linha = verso.trim();
           if (!linha) return;
           const linhaNorm = normalizar(linha);
-          const bateu =
-            linhaNorm.includes(termoNorm) ||
-            palavras.every((p) => linhaNorm.includes(p));
-
-          if (bateu) {
-            resultados.push({
-              tipo,
-              index,
-              item,
-              frase: linha,
-              local: `Estrofe ${idxEstrofe + 1}`
-            });
+          if (linhaNorm.includes(termoNorm) || palavras.every((p) => linhaNorm.includes(p))) {
+            resultados.push({ tipo, index, item, frase: linha, local: `Estrofe ${idxEstrofe + 1}` });
           }
         });
       });
-
       const coros = obterCorosItem(item);
       coros.forEach((coroObj, idxCoro) => {
         coroObj.texto.split("\n").forEach((verso) => {
           const linha = verso.trim();
           if (!linha) return;
           const linhaNorm = normalizar(linha);
-          const bateu =
-            linhaNorm.includes(termoNorm) ||
-            palavras.every((p) => linhaNorm.includes(p));
-
-          if (bateu) {
-            resultados.push({
-              tipo,
-              index,
-              item,
-              frase: linha,
-              local: coros.length > 1 ? `Coro ${idxCoro + 1}` : "Coro"
-            });
+          if (linhaNorm.includes(termoNorm) || palavras.every((p) => linhaNorm.includes(p))) {
+            resultados.push({ tipo, index, item, frase: linha, local: coros.length > 1 ? `Coro ${idxCoro + 1}` : "Coro" });
           }
         });
       });
     });
   };
 
-  processarColecao(listaHinos, "hino");
-  processarColecao(listaCoros, "coro");
-
+  processar(listaHinos, "hino");
+  processar(listaCoros, "coro");
   return resultados;
 }
 
 function montarCartao(entrada) {
   const { item, index, tipo } = entrada;
   const prefixo = tipo === "coro" ? "Coro" : "Hino";
-  return `
-    <button type="button" class="hino-card-btn" data-tipo="${tipo}" data-index="${index}">
-      <span class="hino-card-num">${prefixo} ${escaparHtml(item.numero)}</span>
-      <span class="hino-card-titulo">${escaparHtml(item.titulo)}</span>
-    </button>
-  `;
+  return `<button type="button" class="hino-card-btn" data-tipo="${tipo}" data-index="${index}"><span class="hino-card-num">${prefixo} ${escaparHtml(item.numero)}</span><span class="hino-card-titulo">${escaparHtml(item.titulo)}</span></button>`;
 }
 
 function montarSecao(titulo, entradas) {
   if (!entradas.length) return "";
-  return `
-    <h2 class="hinos-grupo-titulo">${escaparHtml(titulo)} (${entradas.length})</h2>
-    <div class="hinos-grid">
-      ${entradas.map(montarCartao).join("")}
-    </div>
-  `;
+  return `<h2 class="hinos-grupo-titulo">${escaparHtml(titulo)} (${entradas.length})</h2><div class="hinos-grid">${entradas.map(montarCartao).join("")}</div>`;
 }
 
 function renderizarResultados() {
   mostrarTela("lista");
-
-  const termoHino = (inputBuscaHino ? inputBuscaHino.value : "").trim();
-  const termoCoro = (inputBuscaCoro ? inputBuscaCoro.value : "").trim();
-  const termoFrase = (inputBuscaFrase ? inputBuscaFrase.value : "").trim();
-
+  const termoHino = (inputBuscaHino?.value || "").trim();
+  const termoCoro = (inputBuscaCoro?.value || "").trim();
+  const termoFrase = (inputBuscaFrase?.value || "").trim();
   let html = "";
 
   if (termoFrase) {
     const ocorrencias = buscarFrasesNosItens(termoFrase);
-
     if (!ocorrencias.length) {
       areaLista.innerHTML = `<div class="hinos-status">Nenhuma frase encontrada para "${escaparHtml(termoFrase)}".</div>`;
       return;
     }
-
-    const totalHinosUnicos = new Set(
-      ocorrencias.map((o) => `${o.tipo}-${o.item.numero}`)
-    ).size;
-
-    html += `
-      <h2 class="hinos-grupo-titulo">
-        Frases encontradas (${ocorrencias.length} em ${totalHinosUnicos} ${totalHinosUnicos === 1 ? "hino/coro" : "hinos/coros"})
-      </h2>
-      <div class="hinos-frases-lista">
-        ${ocorrencias
-          .map((oc) => {
-            const prefixo = oc.tipo === "coro" ? "Coro" : "Hino";
-            return `
-              <button type="button" class="hino-frase-card" data-tipo="${oc.tipo}" data-index="${oc.index}">
-                <span class="hino-frase-verso">“${destacarPalavras(oc.frase, termoFrase, false)}”</span>
-                <span class="hino-frase-ref">${prefixo} ${escaparHtml(oc.item.numero)} — ${escaparHtml(oc.item.titulo)} (${oc.local})</span>
-              </button>
-            `;
-          })
-          .join("")}
-      </div>
-    `;
+    const totalUnicos = new Set(ocorrencias.map((o) => `${o.tipo}-${o.item.numero}`)).size;
+    html += `<h2 class="hinos-grupo-titulo">Frases encontradas (${ocorrencias.length} em ${totalUnicos})</h2><div class="hinos-frases-lista">`;
+    html += ocorrencias.map((oc) => {
+      const prefixo = oc.tipo === "coro" ? "Coro" : "Hino";
+      return `<button type="button" class="hino-frase-card" data-tipo="${oc.tipo}" data-index="${oc.index}"><span class="hino-frase-verso">"${destacarPalavras(oc.frase, termoFrase, false)}"</span><span class="hino-frase-ref">${prefixo} ${escaparHtml(oc.item.numero)} ${escaparHtml(oc.item.titulo)} (${oc.local})</span></button>`;
+    }).join("");
+    html += `</div>`;
   } else if (termoHino) {
-    const encontradosHinos = filtrarPorHino(termoHino);
-    html += montarSecao("Hinos", encontradosHinos);
-
-    if (!html.trim()) {
-      areaLista.innerHTML = `<div class="hinos-status">Nenhum hino encontrado para "${escaparHtml(termoHino)}".</div>`;
-      return;
-    }
+    html += montarSecao("Hinos", filtrarColecao(listaHinos, "hino", termoHino));
   } else if (termoCoro) {
-    const encontradosCoros = filtrarPorCoro(termoCoro);
-    html += montarSecao("Coros", encontradosCoros);
-
-    if (!html.trim()) {
-      areaLista.innerHTML = `<div class="hinos-status">Nenhum coro encontrado para "${escaparHtml(termoCoro)}".</div>`;
-      return;
-    }
+    html += montarSecao("Coros", filtrarColecao(listaCoros, "coro", termoCoro));
   } else {
-    html += montarSecao("Hinos", filtrarPorHino(""));
-    html += montarSecao("Coros", filtrarPorCoro(""));
+    html += montarSecao("Hinos", filtrarColecao(listaHinos, "hino", ""));
+    html += montarSecao("Coros", filtrarColecao(listaCoros, "coro", ""));
   }
 
   if (!html.trim()) {
@@ -462,100 +304,60 @@ function renderizarResultados() {
 
   areaLista.innerHTML = html;
   areaLista.scrollTop = 0;
-
   areaLista.querySelectorAll(".hino-card-btn, .hino-frase-card").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const tipo = btn.getAttribute("data-tipo");
-      const idx = Number(btn.getAttribute("data-index"));
-      abrirItem(tipo, idx);
-    });
+    btn.addEventListener("click", () => abrirItem(btn.getAttribute("data-tipo"), Number(btn.getAttribute("data-index"))));
   });
 }
 
 function renderizarBlocoCoro(texto, termoFrase) {
-  return `
-    <div class="hino-coro">
-      <p class="hino-estrofe-texto">${destacarPalavras(texto, termoFrase, true)}</p>
-    </div>
-  `;
+  return `<div class="hino-coro"><p class="hino-estrofe-texto">${destacarPalavras(texto, termoFrase, true)}</p></div>`;
 }
 
 export function abrirItem(tipo, index) {
   const colecao = tipo === "coro" ? listaCoros : listaHinos;
   if (index < 0 || index >= colecao.length) return;
-
   grupoLeituraAtual = tipo;
   indiceLeituraAtual = index;
+
   const item = colecao[index];
   const rotuloTipo = tipo === "coro" ? "Coro" : "Hino";
-  const termoFraseAtual = null;
-
-  limparBarrasBusca();
-  renderizarResultados();
+  const termoFraseAtual = (inputBuscaFrase?.value || "").trim() || null;
 
   mostrarTela("leitura");
-  tituloTopo.textContent = `${rotuloTipo} ${item.numero} — ${item.titulo}`;
+  tituloTopo.textContent = `${rotuloTipo} ${item.numero} ${item.titulo}`;
   indicadorNum.textContent = `${rotuloTipo} ${item.numero}`;
   btnAnterior.disabled = index <= 0;
   btnProximo.disabled = index >= colecao.length - 1;
 
   const estrofes = obterEstrofesItem(item);
   const coros = obterCorosItem(item);
-
   const corosPorEstrofe = new Map();
   const corosNoFim = [];
 
   coros.forEach((c) => {
-    if (c.aposEstrofe === "fim") {
-      corosNoFim.push(c.texto);
-    } else {
+    if (c.aposEstrofe === "fim") corosNoFim.push(c.texto);
+    else {
       const alvo = Math.min(Math.max(1, Number(c.aposEstrofe) || 1), Math.max(1, estrofes.length));
       if (!corosPorEstrofe.has(alvo)) corosPorEstrofe.set(alvo, []);
       corosPorEstrofe.get(alvo).push(c.texto);
     }
   });
 
-  const corpoEstrofesHtml = estrofes
-    .map((estrofe, i) => {
-      const numEstrofe = i + 1;
-      const blocoEstrofe = `
-        <div class="hino-estrofe">
-          <span class="hino-estrofe-num">${numEstrofe}</span>
-          <p class="hino-estrofe-texto">${destacarPalavras(estrofe, termoFraseAtual, true)}</p>
-        </div>
-      `;
+  const corpoEstrofesHtml = estrofes.map((estrofe, i) => {
+    const numEstrofe = i + 1;
+    const bloco = `<div class="hino-estrofe"><span class="hino-estrofe-num">${numEstrofe}</span><p class="hino-estrofe-texto">${destacarPalavras(estrofe, termoFraseAtual, true)}</p></div>`;
+    const apos = (corosPorEstrofe.get(numEstrofe) || []).map((txt) => renderizarBlocoCoro(txt, termoFraseAtual)).join("");
+    return bloco + apos;
+  }).join("");
 
-      const corosApos = (corosPorEstrofe.get(numEstrofe) || [])
-        .map((txt) => renderizarBlocoCoro(txt, termoFraseAtual))
-        .join("");
+  const corosFinaisHtml = corosNoFim.map((txt) => renderizarBlocoCoro(txt, termoFraseAtual)).join("");
 
-      return blocoEstrofe + corosApos;
-    })
-    .join("");
-
-  const corosFinaisHtml = corosNoFim
-    .map((txt) => renderizarBlocoCoro(txt, termoFraseAtual))
-    .join("");
-
-  areaLeitura.innerHTML = `
-    <article class="hino-leitura-card">
-      <div class="hino-cabecalho-leitura">
-        <span class="hino-numero-destaque">${rotuloTipo} ${escaparHtml(item.numero)}</span>
-        <h2>${escaparHtml(item.titulo)}</h2>
-      </div>
-      <div class="hino-corpo-letra">
-        ${corpoEstrofesHtml}
-        ${corosFinaisHtml}
-      </div>
-    </article>
-  `;
+  areaLeitura.innerHTML = `<article class="hino-leitura-card"><div class="hino-cabecalho-leitura"><span class="hino-numero-destaque">${rotuloTipo} ${escaparHtml(item.numero)}</span><h2>${escaparHtml(item.titulo)}</h2></div><div class="hino-corpo-letra">${corpoEstrofesHtml}${corosFinaisHtml}</div></article>`;
   areaLeitura.scrollTop = 0;
 }
 
 function irAnterior() {
-  if (indiceLeituraAtual > 0) {
-    abrirItem(grupoLeituraAtual, indiceLeituraAtual - 1);
-  }
+  if (indiceLeituraAtual > 0) abrirItem(grupoLeituraAtual, indiceLeituraAtual - 1);
 }
 
 function irProximo() {
@@ -567,84 +369,55 @@ function irProximo() {
 
 function aplicarEscala() {
   escalaFonte = Math.min(ESCALA_MAX, Math.max(ESCALA_MIN, Number(escalaFonte.toFixed(2))));
-  if (containerHinos) {
-    containerHinos.style.setProperty("--escala-hino", String(escalaFonte));
-  }
+  if (containerHinos) containerHinos.style.setProperty("--escala-hino", String(escalaFonte));
   if (badgeFonte) badgeFonte.textContent = `${Math.round(escalaFonte * 100)}%`;
   if (btnFonteMenos) btnFonteMenos.disabled = escalaFonte <= ESCALA_MIN + 0.001;
   if (btnFonteMais) btnFonteMais.disabled = escalaFonte >= ESCALA_MAX - 0.001;
-  try {
-    localStorage.setItem(CHAVE_ESCALA_HINOS, String(escalaFonte));
-  } catch (_) {}
+  try { localStorage.setItem(CHAVE_ESCALA_HINOS, String(escalaFonte)); } catch (_) {}
 }
 
 function carregarEscala() {
   try {
     const salvo = localStorage.getItem(CHAVE_ESCALA_HINOS);
-    if (salvo !== null && !Number.isNaN(parseFloat(salvo))) {
-      escalaFonte = parseFloat(salvo);
-    }
+    if (salvo !== null && !Number.isNaN(parseFloat(salvo))) escalaFonte = parseFloat(salvo);
   } catch (_) {}
   aplicarEscala();
 }
 
-if (inputBuscaHino) {
-  inputBuscaHino.addEventListener("input", () => {
-    if (inputBuscaCoro) inputBuscaCoro.value = "";
-    if (inputBuscaFrase) inputBuscaFrase.value = "";
-    renderizarResultados();
-  });
-}
+inputBuscaHino?.addEventListener("input", () => {
+  if (inputBuscaCoro) inputBuscaCoro.value = "";
+  if (inputBuscaFrase) inputBuscaFrase.value = "";
+  renderizarResultados();
+});
+inputBuscaCoro?.addEventListener("input", () => {
+  if (inputBuscaHino) inputBuscaHino.value = "";
+  if (inputBuscaFrase) inputBuscaFrase.value = "";
+  renderizarResultados();
+});
+inputBuscaFrase?.addEventListener("input", () => {
+  if (inputBuscaHino) inputBuscaHino.value = "";
+  if (inputBuscaCoro) inputBuscaCoro.value = "";
+  renderizarResultados();
+});
 
-if (inputBuscaCoro) {
-  inputBuscaCoro.addEventListener("input", () => {
-    if (inputBuscaHino) inputBuscaHino.value = "";
-    if (inputBuscaFrase) inputBuscaFrase.value = "";
-    renderizarResultados();
-  });
-}
-
-if (inputBuscaFrase) {
-  inputBuscaFrase.addEventListener("input", () => {
-    if (inputBuscaHino) inputBuscaHino.value = "";
-    if (inputBuscaCoro) inputBuscaCoro.value = "";
-    renderizarResultados();
-  });
-}
-
-if (btnVoltarLista) {
-  btnVoltarLista.addEventListener("click", () => {
-    limparBarrasBusca();
-    renderizarResultados();
-    mostrarTela("lista");
-  });
-}
-
-if (btnAnterior) btnAnterior.addEventListener("click", irAnterior);
-if (btnProximo) btnProximo.addEventListener("click", irProximo);
-if (btnFonteMenos) {
-  btnFonteMenos.addEventListener("click", () => {
-    escalaFonte -= ESCALA_PASSO;
-    aplicarEscala();
-  });
-}
-if (btnFonteMais) {
-  btnFonteMais.addEventListener("click", () => {
-    escalaFonte += ESCALA_PASSO;
-    aplicarEscala();
-  });
-}
-if (btnVoltarMenu) {
-  btnVoltarMenu.addEventListener("click", () => {
-    limparBarrasBusca();
-    window.dispatchEvent(new CustomEvent("hinos:voltar-menu"));
-  });
-}
+btnVoltarLista?.addEventListener("click", () => {
+  limparBarrasBusca();
+  renderizarResultados();
+  mostrarTela("lista");
+});
+btnAnterior?.addEventListener("click", irAnterior);
+btnProximo?.addEventListener("click", irProximo);
+btnFonteMenos?.addEventListener("click", () => { escalaFonte -= ESCALA_PASSO; aplicarEscala(); });
+btnFonteMais?.addEventListener("click", () => { escalaFonte += ESCALA_PASSO; aplicarEscala(); });
+btnVoltarMenu?.addEventListener("click", () => {
+  limparBarrasBusca();
+  window.dispatchEvent(new CustomEvent("hinos:voltar-menu"));
+});
 
 document.addEventListener("keydown", (e) => {
+  if (e.defaultPrevented) return;
   const visivel = containerHinos && window.getComputedStyle(containerHinos).display !== "none";
   if (!visivel) return;
-
   if (
     document.activeElement === inputBuscaHino ||
     document.activeElement === inputBuscaCoro ||
@@ -652,7 +425,6 @@ document.addEventListener("keydown", (e) => {
   ) {
     return;
   }
-
   if (telaLeitura.classList.contains("ativa")) {
     if (e.key === "ArrowLeft") irAnterior();
     else if (e.key === "ArrowRight") irProximo();

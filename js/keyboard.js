@@ -1,13 +1,13 @@
-/* ==========================================
-   GESTOR DE NAVEGAÇÃO POR TECLADO E CONTROLE USB
-   ========================================== */
+/*
+ * GESTOR DE NAVEGAÇÃO POR TECLADO E CONTROLE USB
+ */
 import { state } from "./state.js";
 import { listaVideos } from "../data/videos.js";
 import { tocarVideo, focarCartaoVideo, fecharPlayerFullscreen } from "./player.js";
 import { voltarParaMenu, voltarParaAdminMenu } from "./menu.js";
 
 const GAMEPAD_DEADZONE = 0.55;
-const GAMEPAD_REPEAT_DELAY_MS = 180;
+const GAMEPAD_REPEAT_DELAY_MS = 190;
 
 let gamepadLoopId = null;
 let ultimoDisparoGamepad = {};
@@ -22,7 +22,7 @@ function estaVisivel(el) {
 }
 
 function obterIdVideo(video) {
-  return video ? (video.youtubeId || video.youtubeld || "") : "";
+  return video ? (video.youtubeId || video.youtube_id || "") : "";
 }
 
 function obterListaOrdenadaVideos() {
@@ -41,10 +41,8 @@ function obterListaExibidaVideos() {
         .split(/\s+/)
         .filter(Boolean)
     : [];
-
   const listaOrdenada = obterListaOrdenadaVideos();
   if (termos.length === 0) return listaOrdenada;
-
   return listaOrdenada.filter((video) => {
     const tit = (video.title || "")
       .normalize("NFD")
@@ -73,7 +71,6 @@ function focarPrimeiroCartaoVisivel(listaExibida) {
   const cards = document.querySelectorAll(".video-card-item");
   const videoAlvo = listaExibida[0];
   const alvoId = obterIdVideo(videoAlvo);
-
   for (let i = 0; i < listaVideos.length; i++) {
     if (obterIdVideo(listaVideos[i]) === alvoId) {
       state.kbPlaylistIndex = i;
@@ -90,13 +87,11 @@ function obterModuloAtivo() {
     const telaAtiva = biblia.querySelector(".biblia-tela.ativa") || biblia;
     return { modulo: "biblia", raiz: telaAtiva };
   }
-
   const hinos = document.getElementById("hinos-container");
   if (estaVisivel(hinos)) {
     const telaAtiva = hinos.querySelector(".hinos-tela.ativa") || hinos;
     return { modulo: "hinos", raiz: telaAtiva };
   }
-
   return null;
 }
 
@@ -115,8 +110,8 @@ function obterItensFocaveis(raiz) {
 
   return Array.from(raiz.querySelectorAll(seletor)).filter((el) => {
     if (el.closest('[style*="display: none"]')) return false;
-    const style = window.getComputedStyle(el);
     const rect = el.getBoundingClientRect();
+    const style = window.getComputedStyle(el);
     return (
       rect.width > 0 &&
       rect.height > 0 &&
@@ -131,25 +126,26 @@ function garantirFocoInicialModulo(moduloInfo) {
     ultimoModuloChave = "";
     return;
   }
-
   const chave = `${moduloInfo.modulo}:${moduloInfo.raiz.id || ""}`;
   if (chave === ultimoModuloChave) return;
   ultimoModuloChave = chave;
 
-  const emLeitura =
-    (moduloInfo.modulo === "biblia" && moduloInfo.raiz.id === "tela-leitura") ||
-    (moduloInfo.modulo === "hinos" && moduloInfo.raiz.id === "hinos-tela-leitura");
-  if (emLeitura) return;
+  const emLeituraBiblia =
+    moduloInfo.modulo === "biblia" && moduloInfo.raiz.id === "tela-leitura";
+  const emLeituraHinos =
+    moduloInfo.modulo === "hinos" && moduloInfo.raiz.id === "hinos-tela-leitura";
+  if (emLeituraBiblia || emLeituraHinos) return;
 
   const ativo = document.activeElement;
   if (ativo && moduloInfo.raiz.contains(ativo) && ativo !== document.body) {
     ativo.classList.add("kb-focus");
     return;
   }
-
   const itens = obterItensFocaveis(moduloInfo.raiz);
   const alvo = itens.find((el) => el.tagName !== "INPUT") || itens[0];
-  if (alvo) aplicarFocoComDestaque(alvo, { preventScroll: true });
+  if (alvo) {
+    aplicarFocoComDestaque(alvo, { preventScroll: true });
+  }
 }
 
 function moverFocoDirecional(raiz, direcao) {
@@ -158,7 +154,6 @@ function moverFocoDirecional(raiz, direcao) {
 
   const atual = document.activeElement;
   const idxAtual = itens.indexOf(atual);
-
   if (idxAtual === -1) {
     const alvo = itens.find((el) => el.tagName !== "INPUT") || itens[0];
     aplicarFocoComDestaque(alvo, { scrollIntoView: true });
@@ -212,31 +207,28 @@ function moverFocoDirecional(raiz, direcao) {
     aplicarFocoComDestaque(melhor, { scrollIntoView: true });
     return true;
   }
-
-  const proxIdx =
-    direcao === "ArrowRight" || direcao === "ArrowDown"
-      ? (idxAtual + 1) % itens.length
-      : (idxAtual - 1 + itens.length) % itens.length;
-  aplicarFocoComDestaque(itens[proxIdx], { scrollIntoView: true });
-  return true;
+  return false;
 }
 
-function rolarAreaLeitura(deltaY) {
+function obterAreaLeituraAtiva() {
   const telaBibliaLeitura = document.getElementById("tela-leitura");
   const bibliaArea = document.getElementById("biblia-leitura");
   if (bibliaArea && telaBibliaLeitura?.classList.contains("ativa")) {
-    bibliaArea.scrollBy({ top: deltaY, behavior: "smooth" });
-    return true;
+    return { modulo: "biblia", area: bibliaArea };
   }
-
   const telaHinosLeitura = document.getElementById("hinos-tela-leitura");
   const hinosArea = document.getElementById("hinos-area-leitura");
   if (hinosArea && telaHinosLeitura?.classList.contains("ativa")) {
-    hinosArea.scrollBy({ top: deltaY, behavior: "smooth" });
-    return true;
+    return { modulo: "hinos", area: hinosArea };
   }
+  return null;
+}
 
-  return false;
+function rolarAreaLeitura(deltaY) {
+  const leitura = obterAreaLeituraAtiva();
+  if (!leitura?.area) return false;
+  leitura.area.scrollBy({ top: deltaY, behavior: "smooth" });
+  return true;
 }
 
 function tratarEscape(e) {
@@ -287,42 +279,33 @@ function tratarEscape(e) {
 
   const bibliaContainer = document.getElementById("biblia-container");
   if (estaVisivel(bibliaContainer)) {
+    e?.preventDefault();
+    e?.stopImmediatePropagation();
     const telaLeitura = document.getElementById("tela-leitura");
     const telaCapitulos = document.getElementById("tela-capitulos");
     const telaBusca = document.getElementById("tela-resultados-busca");
-
     if (telaLeitura?.classList.contains("ativa")) {
-      e?.preventDefault();
-      e?.stopImmediatePropagation();
       document.getElementById("btn-voltar-capitulos")?.click();
-      return true;
-    }
-    if (telaCapitulos?.classList.contains("ativa") || telaBusca?.classList.contains("ativa")) {
-      e?.preventDefault();
-      e?.stopImmediatePropagation();
+    } else if (telaCapitulos?.classList.contains("ativa") || telaBusca?.classList.contains("ativa")) {
       document.getElementById("btn-voltar-livros")?.click();
-      return true;
+    } else {
+      voltarParaMenu();
+      window.history.replaceState({ page: "main" }, "", "");
     }
-    e?.preventDefault();
-    e?.stopImmediatePropagation();
-    voltarParaMenu();
-    window.history.replaceState({ page: "main" }, "", "");
     return true;
   }
 
   const hinosContainer = document.getElementById("hinos-container");
   if (estaVisivel(hinosContainer)) {
-    const telaLeitura = document.getElementById("hinos-tela-leitura");
-    if (telaLeitura?.classList.contains("ativa")) {
-      e?.preventDefault();
-      e?.stopImmediatePropagation();
-      document.getElementById("btn-hinos-voltar-lista")?.click();
-      return true;
-    }
     e?.preventDefault();
     e?.stopImmediatePropagation();
-    voltarParaMenu();
-    window.history.replaceState({ page: "main" }, "", "");
+    const telaLeitura = document.getElementById("hinos-tela-leitura");
+    if (telaLeitura?.classList.contains("ativa")) {
+      document.getElementById("btn-hinos-voltar-lista")?.click();
+    } else {
+      voltarParaMenu();
+      window.history.replaceState({ page: "main" }, "", "");
+    }
     return true;
   }
 
@@ -335,16 +318,15 @@ function lerHatSwitch(axisVal) {
   }
   return {
     up: axisVal <= -0.7 || (axisVal > 0.7 && axisVal < 1.1),
-    right: axisVal >= -0.8 && axisVal <= -0.4,
-    down: axisVal >= -0.2 && axisVal <= 0.2,
-    left: axisVal >= 0.4 && axisVal <= 0.8
+    right: axisVal >= -0.6 && axisVal <= -0.2,
+    down: axisVal >= 0.0 && axisVal <= 0.4,
+    left: axisVal >= 0.6 && axisVal <= 1.0
   };
 }
 
 function executarComandoGamepad(acao) {
   const ativo = document.activeElement;
   const emInput = ativo && (ativo.tagName === "INPUT" || ativo.tagName === "TEXTAREA");
-
   if (acao === "back" && emInput) {
     ativo.blur();
     return;
@@ -353,61 +335,52 @@ function executarComandoGamepad(acao) {
   const moduloInfo = obterModuloAtivo();
   if (moduloInfo) {
     garantirFocoInicialModulo(moduloInfo);
-
-    const emLeituraBiblia =
-      moduloInfo.modulo === "biblia" && moduloInfo.raiz.id === "tela-leitura";
-    const emLeituraHinos =
-      moduloInfo.modulo === "hinos" && moduloInfo.raiz.id === "hinos-tela-leitura";
+    const leitura = obterAreaLeituraAtiva();
+    const focoNoHeader = ativo && moduloInfo.raiz.querySelector("header")?.contains(ativo);
 
     if (acao === "up") {
-      if ((emLeituraBiblia || emLeituraHinos) && rolarAreaLeitura(-200)) return;
+      if (leitura && !focoNoHeader && leitura.area.scrollTop > 12) {
+        rolarAreaLeitura(-220);
+        return;
+      }
       moverFocoDirecional(moduloInfo.raiz, "ArrowUp");
       return;
     }
     if (acao === "down") {
-      if ((emLeituraBiblia || emLeituraHinos) && rolarAreaLeitura(200)) return;
-      moverFocoDirecional(moduloInfo.raiz, "ArrowDown");
+      if (leitura && !focoNoHeader && !moverFocoDirecional(moduloInfo.raiz, "ArrowDown")) {
+        rolarAreaLeitura(220);
+      }
       return;
     }
     if (acao === "left") {
-      if (emLeituraBiblia) {
-        document.getElementById("btn-cap-anterior")?.click();
-        return;
-      }
-      if (emLeituraHinos) {
-        document.getElementById("btn-hino-anterior")?.click();
+      if (leitura && !focoNoHeader) {
+        document.getElementById(leitura.modulo === "biblia" ? "btn-cap-anterior" : "btn-hino-anterior")?.click();
         return;
       }
       moverFocoDirecional(moduloInfo.raiz, "ArrowLeft");
       return;
     }
     if (acao === "right") {
-      if (emLeituraBiblia) {
-        document.getElementById("btn-cap-proximo")?.click();
-        return;
-      }
-      if (emLeituraHinos) {
-        document.getElementById("btn-hino-proximo")?.click();
+      if (leitura && !focoNoHeader) {
+        document.getElementById(leitura.modulo === "biblia" ? "btn-cap-proximo" : "btn-hino-proximo")?.click();
         return;
       }
       moverFocoDirecional(moduloInfo.raiz, "ArrowRight");
       return;
     }
     if (acao === "prev") {
-      if (emLeituraBiblia) document.getElementById("btn-cap-anterior")?.click();
-      else if (emLeituraHinos) document.getElementById("btn-hino-anterior")?.click();
-      else rolarAreaLeitura(-440);
+      if (leitura) document.getElementById(leitura.modulo === "biblia" ? "btn-cap-anterior" : "btn-hino-anterior")?.click();
+      else rolarAreaLeitura(-420);
       return;
     }
     if (acao === "next") {
-      if (emLeituraBiblia) document.getElementById("btn-cap-proximo")?.click();
-      else if (emLeituraHinos) document.getElementById("btn-hino-proximo")?.click();
-      else rolarAreaLeitura(440);
+      if (leitura) document.getElementById(leitura.modulo === "biblia" ? "btn-cap-proximo" : "btn-hino-proximo")?.click();
+      else rolarAreaLeitura(420);
       return;
     }
     if (acao === "ok") {
       if (ativo && moduloInfo.raiz.contains(ativo) && ativo !== document.body) {
-        if (ativo.tagName === "INPUT") moverFocoDirecional(moduloInfo.raiz, "ArrowDown");
+        if (emInput) moverFocoDirecional(moduloInfo.raiz, "ArrowDown");
         else ativo.click();
       } else {
         const itens = obterItensFocaveis(moduloInfo.raiz);
@@ -425,46 +398,20 @@ function executarComandoGamepad(acao) {
     }
   }
 
-  if (acao === "ok") {
-    const appContainer = document.getElementById("app-container");
-    if (estaVisivel(appContainer)) {
-      const elFocado = document.activeElement;
-      if (elFocado && (elFocado.id === "btn-app-back" || elFocado.id === "btn-random-videos")) {
-        elFocado.click();
-        return;
-      }
-      const listaExibida = obterListaExibidaVideos();
-      if (listaExibida[state.kbPlaylistIndex]) {
-        const alvoId = obterIdVideo(listaExibida[state.kbPlaylistIndex]);
-        const indexOriginal = listaVideos.findIndex((v) => obterIdVideo(v) === alvoId);
-        if (indexOriginal !== -1) tocarVideo(indexOriginal);
-      }
-      return;
-    }
-
-    const menuOverlay = document.getElementById("menu-overlay");
-    if (estaVisivel(menuOverlay) && document.activeElement && document.activeElement !== document.body) {
-      document.activeElement.click();
-      return;
-    }
-  }
-
-  if (acao === "back") {
-    if (tratarEscape(null)) return;
-  }
-
   const mapaTecla = {
     up: "ArrowUp",
     down: "ArrowDown",
     left: "ArrowLeft",
     right: "ArrowRight",
+    ok: "Enter",
+    back: "Escape",
     prev: "PageUp",
     next: "PageDown"
   };
   const key = mapaTecla[acao];
-  if (!key) return;
-
-  document.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+  if (key) {
+    document.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+  }
 }
 
 function lerGamepad() {
@@ -474,7 +421,6 @@ function lerGamepad() {
   if (gp) {
     const agora = performance.now();
     const hat = lerHatSwitch(gp.axes?.[9]);
-
     const comandos = [
       { id: "up", ativo: Boolean(gp.buttons?.[12]?.pressed) || (gp.axes?.[1] ?? 0) < -GAMEPAD_DEADZONE || hat.up },
       { id: "down", ativo: Boolean(gp.buttons?.[13]?.pressed) || (gp.axes?.[1] ?? 0) > GAMEPAD_DEADZONE || hat.down },
@@ -498,7 +444,6 @@ function lerGamepad() {
       }
     }
   }
-
   gamepadLoopId = window.requestAnimationFrame(lerGamepad);
 }
 
@@ -537,15 +482,36 @@ export function inicializarTeclado() {
     const moduloInfo = obterModuloAtivo();
     if (moduloInfo) {
       garantirFocoInicialModulo(moduloInfo);
-      if (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "ArrowLeft" || e.key === "ArrowRight") {
-        const emLeitura =
-          (moduloInfo.modulo === "biblia" && moduloInfo.raiz.id === "tela-leitura") ||
-          (moduloInfo.modulo === "hinos" && moduloInfo.raiz.id === "hinos-tela-leitura");
+      const leitura = obterAreaLeituraAtiva();
+      const focoNoHeader = elAtivo && moduloInfo.raiz.querySelector("header")?.contains(elAtivo);
 
-        if (emLeitura && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        if (leitura && !focoNoHeader) {
           e.preventDefault();
-          rolarAreaLeitura(e.key === "ArrowDown" ? 200 : -200);
+          if (e.key === "ArrowUp" && leitura.area.scrollTop <= 12) {
+            moverFocoDirecional(moduloInfo.raiz, "ArrowUp");
+          } else {
+            rolarAreaLeitura(e.key === "ArrowDown" ? 220 : -220);
+          }
+          return;
         }
+      }
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        if (leitura && !focoNoHeader) {
+          e.preventDefault();
+          document
+            .getElementById(
+              e.key === "ArrowLeft"
+                ? leitura.modulo === "biblia" ? "btn-cap-anterior" : "btn-hino-anterior"
+                : leitura.modulo === "biblia" ? "btn-cap-proximo" : "btn-hino-proximo"
+            )
+            ?.click();
+          return;
+        }
+      }
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+        e.preventDefault();
+        moverFocoDirecional(moduloInfo.raiz, e.key);
       }
       return;
     }
@@ -557,7 +523,6 @@ export function inicializarTeclado() {
       const searchBox = document.getElementById("search-input");
       const listaExibida = obterListaExibidaVideos();
       const gridContainer = document.getElementById("playlist");
-
       let colunas = 4;
       if (gridContainer) {
         const colTemplate = window.getComputedStyle(gridContainer).getPropertyValue("grid-template-columns");
@@ -565,125 +530,46 @@ export function inicializarTeclado() {
       }
       const itensPorPagina = colunas * 3;
 
-      if (e.key === "Home") {
-        e.preventDefault();
-        if (listaExibida.length > 0) {
-          state.kbPlaylistIndex = 0;
-          focarCartaoVideo(0);
-        }
-        return;
-      }
-      if (e.key === "End") {
-        e.preventDefault();
-        if (listaExibida.length > 0) {
-          state.kbPlaylistIndex = listaExibida.length - 1;
-          focarCartaoVideo(state.kbPlaylistIndex);
-        }
-        return;
-      }
-      if (e.key === "PageDown") {
-        e.preventDefault();
-        if (listaExibida.length > 0) {
-          state.kbPlaylistIndex = Math.min(listaExibida.length - 1, state.kbPlaylistIndex + itensPorPagina);
-          focarCartaoVideo(state.kbPlaylistIndex);
-        }
-        return;
-      }
-      if (e.key === "PageUp") {
-        e.preventDefault();
-        if (listaExibida.length > 0) {
-          state.kbPlaylistIndex = Math.max(0, state.kbPlaylistIndex - itensPorPagina);
-          focarCartaoVideo(state.kbPlaylistIndex);
-        }
-        return;
-      }
+      if (e.key === "Home" && listaExibida.length > 0) { e.preventDefault(); state.kbPlaylistIndex = 0; focarCartaoVideo(0); return; }
+      if (e.key === "End" && listaExibida.length > 0) { e.preventDefault(); state.kbPlaylistIndex = listaExibida.length - 1; focarCartaoVideo(state.kbPlaylistIndex); return; }
+      if (e.key === "PageDown" && listaExibida.length > 0) { e.preventDefault(); state.kbPlaylistIndex = Math.min(listaExibida.length - 1, state.kbPlaylistIndex + itensPorPagina); focarCartaoVideo(state.kbPlaylistIndex); return; }
+      if (e.key === "PageUp" && listaExibida.length > 0) { e.preventDefault(); state.kbPlaylistIndex = Math.max(0, state.kbPlaylistIndex - itensPorPagina); focarCartaoVideo(state.kbPlaylistIndex); return; }
 
       const btnRandom = document.getElementById("btn-random-videos");
       const btnMenu = document.getElementById("btn-app-back");
 
-      if (document.activeElement === searchBox) {
-        if (e.key === "ArrowDown") {
-          e.preventDefault();
-          focarPrimeiroCartaoVisivel(listaExibida);
-        } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
-          e.preventDefault();
-          aplicarFocoComDestaque(btnMenu);
-        } else if (e.key === "ArrowRight") {
-          e.preventDefault();
-          aplicarFocoComDestaque(btnRandom);
-        }
+      if (elAtivo === searchBox) {
+        if (e.key === "ArrowDown") { e.preventDefault(); focarPrimeiroCartaoVisivel(listaExibida); }
+        else if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); aplicarFocoComDestaque(btnMenu); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); aplicarFocoComDestaque(btnRandom); }
+        return;
+      }
+      if (elAtivo === btnRandom) {
+        if (e.key === "ArrowDown") { e.preventDefault(); focarPrimeiroCartaoVisivel(listaExibida); }
+        else if (["ArrowUp", "ArrowLeft", "ArrowRight"].includes(e.key)) { e.preventDefault(); aplicarFocoComDestaque(searchBox); }
+        else if (e.key === "Enter") { e.preventDefault(); btnRandom?.click(); }
+        return;
+      }
+      if (elAtivo === btnMenu) {
+        if (e.key === "ArrowRight") { e.preventDefault(); aplicarFocoComDestaque(searchBox); }
+        else if (e.key === "ArrowDown") { e.preventDefault(); btnRandom ? aplicarFocoComDestaque(btnRandom) : focarPrimeiroCartaoVisivel(listaExibida); }
+        else if (e.key === "Enter") { e.preventDefault(); btnMenu?.click(); }
         return;
       }
 
-      if (document.activeElement === btnRandom) {
-        if (e.key === "ArrowDown") {
-          e.preventDefault();
-          focarPrimeiroCartaoVisivel(listaExibida);
-        } else if (e.key === "ArrowUp" || e.key === "ArrowLeft" || e.key === "ArrowRight") {
-          e.preventDefault();
-          aplicarFocoComDestaque(searchBox);
-        } else if (e.key === "Enter") {
-          e.preventDefault();
-          btnRandom.click();
-        }
-        return;
-      }
-
-      if (document.activeElement === btnMenu) {
-        if (e.key === "ArrowRight") {
-          e.preventDefault();
-          aplicarFocoComDestaque(searchBox);
-        } else if (e.key === "ArrowDown") {
-          e.preventDefault();
-          if (btnRandom) aplicarFocoComDestaque(btnRandom);
-          else focarPrimeiroCartaoVisivel(listaExibida);
-        } else if (e.key === "Enter") {
-          e.preventDefault();
-          btnMenu.click();
-        }
-        return;
-      }
-
-      if (e.key === "ArrowRight") {
-        e.preventDefault();
-        if (listaExibida.length > 0) {
-          state.kbPlaylistIndex = (state.kbPlaylistIndex + 1) % listaExibida.length;
-          focarCartaoVideo(state.kbPlaylistIndex);
-        }
-      } else if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        if (listaExibida.length > 0) {
-          state.kbPlaylistIndex = (state.kbPlaylistIndex - 1 + listaExibida.length) % listaExibida.length;
-          focarCartaoVideo(state.kbPlaylistIndex);
-        }
-      } else if (e.key === "ArrowDown") {
-        e.preventDefault();
-        if (listaExibida.length > 0) {
-          state.kbPlaylistIndex = Math.min(listaExibida.length - 1, state.kbPlaylistIndex + colunas);
-          focarCartaoVideo(state.kbPlaylistIndex);
-        }
-      } else if (e.key === "ArrowUp") {
+      if (e.key === "ArrowRight" && listaExibida.length > 0) { e.preventDefault(); state.kbPlaylistIndex = (state.kbPlaylistIndex + 1) % listaExibida.length; focarCartaoVideo(state.kbPlaylistIndex); }
+      else if (e.key === "ArrowLeft" && listaExibida.length > 0) { e.preventDefault(); state.kbPlaylistIndex = (state.kbPlaylistIndex - 1 + listaExibida.length) % listaExibida.length; focarCartaoVideo(state.kbPlaylistIndex); }
+      else if (e.key === "ArrowDown" && listaExibida.length > 0) { e.preventDefault(); state.kbPlaylistIndex = Math.min(listaExibida.length - 1, state.kbPlaylistIndex + colunas); focarCartaoVideo(state.kbPlaylistIndex); }
+      else if (e.key === "ArrowUp") {
         e.preventDefault();
         const novoIndex = state.kbPlaylistIndex - colunas;
-        if (novoIndex < 0) {
-          if (btnRandom) aplicarFocoComDestaque(btnRandom);
-          else aplicarFocoComDestaque(searchBox);
-        } else {
-          state.kbPlaylistIndex = novoIndex;
-          focarCartaoVideo(state.kbPlaylistIndex);
-        }
-      } else if (e.key === "Enter") {
+        if (novoIndex < 0) btnRandom ? aplicarFocoComDestaque(btnRandom) : aplicarFocoComDestaque(searchBox);
+        else { state.kbPlaylistIndex = novoIndex; focarCartaoVideo(novoIndex); }
+      } else if (e.key === "Enter" && listaExibida[state.kbPlaylistIndex]) {
         e.preventDefault();
-        const elFocado = document.activeElement;
-        if (elFocado === btnMenu || elFocado === btnRandom) {
-          elFocado.click();
-          return;
-        }
-        if (listaExibida[state.kbPlaylistIndex]) {
-          const alvoId = obterIdVideo(listaExibida[state.kbPlaylistIndex]);
-          const indexOriginal = listaVideos.findIndex((v) => obterIdVideo(v) === alvoId);
-          if (indexOriginal !== -1) tocarVideo(indexOriginal);
-        }
+        const alvoId = obterIdVideo(listaExibida[state.kbPlaylistIndex]);
+        const indexOriginal = listaVideos.findIndex((v) => obterIdVideo(v) === alvoId);
+        if (indexOriginal !== -1) tocarVideo(indexOriginal);
       }
       return;
     }
@@ -692,16 +578,14 @@ export function inicializarTeclado() {
     if (!estaVisivel(menuOverlay)) return;
 
     const botoesAtivos = Array.from(
-      document.querySelectorAll(
-        '#menu-overlay button:not([style*="display: none"]), .btn-config-flutuante'
-      )
+      document.querySelectorAll('#menu-overlay button:not([style*="display: none"]), .btn-config-flutuante')
     ).filter((btn) => {
       const rect = btn.getBoundingClientRect();
       return rect.width > 0 && rect.height > 0;
     });
 
     if (botoesAtivos.length > 0) {
-      let currentIndex = botoesAtivos.indexOf(document.activeElement);
+      let currentIndex = botoesAtivos.indexOf(elAtivo);
       if (currentIndex === -1) {
         const btnPalavras = document.getElementById("btn-menu-palavras");
         const idxPalavras = btnPalavras ? botoesAtivos.indexOf(btnPalavras) : -1;
@@ -709,14 +593,10 @@ export function inicializarTeclado() {
       }
 
       const btnConfig = document.getElementById("btn-menu-configuracao");
-      if (document.activeElement === btnConfig && e.key === "ArrowUp") {
+      if (elAtivo === btnConfig && e.key === "ArrowUp") {
         e.preventDefault();
-        const botoesCentrais = document.querySelectorAll(
-          '#menu-overlay .menu-grid button:not([style*="display: none"])'
-        );
-        if (botoesCentrais.length > 0) {
-          aplicarFocoComDestaque(botoesCentrais[botoesCentrais.length - 1]);
-        }
+        const botoesCentrais = document.querySelectorAll('#menu-overlay .menu-grid button:not([style*="display: none"])');
+        if (botoesCentrais.length > 0) aplicarFocoComDestaque(botoesCentrais[botoesCentrais.length - 1]);
         return;
       }
 
@@ -742,10 +622,7 @@ export function focarMenuPrincipal() {
   ultimoModuloChave = "";
   const menuOverlay = document.getElementById("menu-overlay");
   if (!menuOverlay) return;
-
-  const btnPalavras =
-    document.getElementById("btn-menu-palavras") || menuOverlay.querySelector("button");
-
+  const btnPalavras = document.getElementById("btn-menu-palavras") || menuOverlay.querySelector("button");
   if (btnPalavras) {
     state.menuFocusIndex = 0;
     aplicarFocoComDestaque(btnPalavras, { preventScroll: true });
