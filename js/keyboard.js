@@ -389,28 +389,12 @@ function executarComandoControle(acao) {
       }
       return;
     }
-    if (acao === "left") {
-      if (leitura && focoNoHeader) {
-        moverHorizontalCabecalho(moduloInfo, "ArrowLeft");
-        return;
+    if (acao === "left" || acao === "right") {
+      const direcao = acao === "left" ? "ArrowLeft" : "ArrowRight";
+      if (!moverHorizontalCabecalho(moduloInfo, direcao) &&
+          !moverHorizontalNaLista(moduloInfo, direcao)) {
+        moverFocoDirecional(moduloInfo.raiz, direcao);
       }
-      if (leitura) {
-        document.getElementById(leitura.modulo === "biblia" ? "btn-cap-anterior" : "btn-hino-anterior")?.click();
-        return;
-      }
-      if (!moverHorizontalCabecalho(moduloInfo, "ArrowLeft") && !moverHorizontalNaLista(moduloInfo, "ArrowLeft")) moverFocoDirecional(moduloInfo.raiz, "ArrowLeft");
-      return;
-    }
-    if (acao === "right") {
-      if (leitura && focoNoHeader) {
-        moverHorizontalCabecalho(moduloInfo, "ArrowRight");
-        return;
-      }
-      if (leitura) {
-        document.getElementById(leitura.modulo === "biblia" ? "btn-cap-proximo" : "btn-hino-proximo")?.click();
-        return;
-      }
-      if (!moverHorizontalCabecalho(moduloInfo, "ArrowRight") && !moverHorizontalNaLista(moduloInfo, "ArrowRight")) moverFocoDirecional(moduloInfo.raiz, "ArrowRight");
       return;
     }
     if (acao === "prev") {
@@ -542,17 +526,9 @@ export function inicializarTeclado() {
         if (leitura) {
           e.preventDefault();
           e.stopImmediatePropagation();
-          if (focoNoHeader) {
-            moverHorizontalCabecalho(moduloInfo, e.key);
-            return;
+          if (!moverHorizontalCabecalho(moduloInfo, e.key)) {
+            moverFocoDirecional(moduloInfo.raiz, e.key);
           }
-          document
-            .getElementById(
-              e.key === "ArrowLeft"
-                ? leitura.modulo === "biblia" ? "btn-cap-anterior" : "btn-hino-anterior"
-                : leitura.modulo === "biblia" ? "btn-cap-proximo" : "btn-hino-proximo"
-            )
-            ?.click();
           return;
         }
       }

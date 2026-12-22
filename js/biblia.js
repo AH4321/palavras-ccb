@@ -426,28 +426,6 @@ btnCapProximo?.addEventListener("click", irProximoCapitulo);
 inputBuscaCapitulo?.addEventListener("input", () => renderizarCapitulo(capituloAtualNumero));
 btnVoltarMenu?.addEventListener("click", () => window.dispatchEvent(new CustomEvent("biblia:voltar-menu")));
 
-document.addEventListener("keydown", (e) => {
-  if (e.defaultPrevented) return;
-  const containerBiblia = document.getElementById("biblia-container");
-  const bibliaVisivel = containerBiblia && window.getComputedStyle(containerBiblia).display !== "none";
-  if (!bibliaVisivel) return;
-  if (
-    document.activeElement === buscaPalavraInput ||
-    document.activeElement === buscaPalavraResultadosInput ||
-    document.activeElement === inputBuscaCapitulo
-  ) {
-    return;
-  }
-  if (telaAtual === "leitura") {
-    if (e.key === "ArrowLeft") irCapituloAnterior();
-    if (e.key === "ArrowRight") irProximoCapitulo();
-  } else if (telaAtual === "capitulos" || telaAtual === "busca") {
-    if (e.key === "Escape" || e.key === "Backspace") {
-      e.preventDefault();
-      renderizarTelaLivros();
-    }
-  }
-});
 
 const CHAVE_ESCALA_FONTE = "biblia_ccb_escala_fonte_v1";
 const ESCALA_MIN = 0.75;
@@ -493,3 +471,4 @@ carregarEscalaFonte();
 if (window.__APPCCB_HOST__) {
   iniciarBiblia();
 }
+

@@ -414,27 +414,6 @@ btnVoltarMenu?.addEventListener("click", () => {
   window.dispatchEvent(new CustomEvent("hinos:voltar-menu"));
 });
 
-document.addEventListener("keydown", (e) => {
-  if (e.defaultPrevented) return;
-  const visivel = containerHinos && window.getComputedStyle(containerHinos).display !== "none";
-  if (!visivel) return;
-  if (
-    document.activeElement === inputBuscaHino ||
-    document.activeElement === inputBuscaCoro ||
-    document.activeElement === inputBuscaFrase
-  ) {
-    return;
-  }
-  if (telaLeitura.classList.contains("ativa")) {
-    if (e.key === "ArrowLeft") irAnterior();
-    else if (e.key === "ArrowRight") irProximo();
-    else if (e.key === "Escape") {
-      e.preventDefault();
-      limparBarrasBusca();
-      renderizarResultados();
-      mostrarTela("lista");
-    }
-  }
-});
 
 carregarEscala();
+
