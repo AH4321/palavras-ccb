@@ -397,16 +397,6 @@ function executarComandoControle(acao) {
       }
       return;
     }
-    if (acao === "prev") {
-      if (leitura) document.getElementById(leitura.modulo === "biblia" ? "btn-cap-anterior" : "btn-hino-anterior")?.click();
-      else rolarAreaLeitura(-420);
-      return;
-    }
-    if (acao === "next") {
-      if (leitura) document.getElementById(leitura.modulo === "biblia" ? "btn-cap-proximo" : "btn-hino-proximo")?.click();
-      else rolarAreaLeitura(420);
-      return;
-    }
     if (acao === "ok") {
       if (ativo && moduloInfo.raiz.contains(ativo) && ativo !== document.body) {
         if (emInput) moverFocoDirecional(moduloInfo.raiz, "ArrowDown");
@@ -455,10 +445,9 @@ function lerControleUSB() {
       { id: "down", ativo: Boolean(gp.buttons?.[13]?.pressed) || (gp.axes?.[1] ?? 0) > CONTROLE_ZONA_MORTA || hat.down },
       { id: "left", ativo: Boolean(gp.buttons?.[14]?.pressed) || (gp.axes?.[0] ?? 0) < -CONTROLE_ZONA_MORTA || hat.left },
       { id: "right", ativo: Boolean(gp.buttons?.[15]?.pressed) || (gp.axes?.[0] ?? 0) > CONTROLE_ZONA_MORTA || hat.right },
-      { id: "ok", ativo: Boolean(gp.buttons?.[0]?.pressed) || Boolean(gp.buttons?.[2]?.pressed) || Boolean(gp.buttons?.[9]?.pressed) },
+      { id: "ok", ativo: Boolean(gp.buttons?.[0]?.pressed) || Boolean(gp.buttons?.[2]?.pressed) },
       { id: "back", ativo: Boolean(gp.buttons?.[1]?.pressed) || Boolean(gp.buttons?.[3]?.pressed) || Boolean(gp.buttons?.[8]?.pressed) },
-      { id: "prev", ativo: Boolean(gp.buttons?.[4]?.pressed) || Boolean(gp.buttons?.[6]?.pressed) },
-      { id: "next", ativo: Boolean(gp.buttons?.[5]?.pressed) || Boolean(gp.buttons?.[7]?.pressed) }
+      // Botoes laterais nao executam a troca de capitulos ou hinos.
     ];
 
     for (const cmd of comandos) {
@@ -467,7 +456,9 @@ function lerControleUSB() {
         continue;
       }
       const anterior = ultimoComandoControle[cmd.id] || 0;
-      if (agora - anterior >= CONTROLE_INTERVALO_REPETICAO_MS) {
+      // OK exige um novo pressionamento, nunca repete enquanto estiver segurado.
+      if (cmd.id === "ok" && anterior !== 0) continue;
+      if (cmd.id === "ok" || agora - anterior >= CONTROLE_INTERVALO_REPETICAO_MS) {
         ultimoComandoControle[cmd.id] = agora;
         executarComandoControle(cmd.id);
       }
@@ -490,6 +481,7 @@ export function inicializarTeclado() {
   iniciarControleUSB();
 
   document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.repeat) { e.preventDefault(); return; }
     if (e.key === "Escape" && tratarEscape(e)) return;
 
     const loginOverlay = document.getElementById("login-overlay");
