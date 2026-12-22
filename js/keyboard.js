@@ -7,7 +7,7 @@ import { tocarVideo, focarCartaoVideo, fecharPlayerFullscreen } from "./player.j
 import { voltarParaMenu, voltarParaAdminMenu } from "./menu.js";
 
 const GAMEPAD_DEADZONE = 0.55;
-const GAMEPAD_REPEAT_DELAY_MS = 190;
+const GAMEPAD_REPEAT_DELAY_MS = 180;
 
 let gamepadLoopId = null;
 let ultimoDisparoGamepad = {};
@@ -115,8 +115,8 @@ function obterItensFocaveis(raiz) {
 
   return Array.from(raiz.querySelectorAll(seletor)).filter((el) => {
     if (el.closest('[style*="display: none"]')) return false;
-    const rect = el.getBoundingClientRect();
     const style = window.getComputedStyle(el);
+    const rect = el.getBoundingClientRect();
     return (
       rect.width > 0 &&
       rect.height > 0 &&
@@ -136,12 +136,10 @@ function garantirFocoInicialModulo(moduloInfo) {
   if (chave === ultimoModuloChave) return;
   ultimoModuloChave = chave;
 
-  const emLeituraBiblia =
-    moduloInfo.modulo === "biblia" && moduloInfo.raiz.id === "tela-leitura";
-  const emLeituraHinos =
-    moduloInfo.modulo === "hinos" && moduloInfo.raiz.id === "hinos-tela-leitura";
-
-  if (emLeituraBiblia || emLeituraHinos) return;
+  const emLeitura =
+    (moduloInfo.modulo === "biblia" && moduloInfo.raiz.id === "tela-leitura") ||
+    (moduloInfo.modulo === "hinos" && moduloInfo.raiz.id === "hinos-tela-leitura");
+  if (emLeitura) return;
 
   const ativo = document.activeElement;
   if (ativo && moduloInfo.raiz.contains(ativo) && ativo !== document.body) {
@@ -151,9 +149,7 @@ function garantirFocoInicialModulo(moduloInfo) {
 
   const itens = obterItensFocaveis(moduloInfo.raiz);
   const alvo = itens.find((el) => el.tagName !== "INPUT") || itens[0];
-  if (alvo) {
-    aplicarFocoComDestaque(alvo, { preventScroll: true });
-  }
+  if (alvo) aplicarFocoComDestaque(alvo, { preventScroll: true });
 }
 
 function moverFocoDirecional(raiz, direcao) {
@@ -364,12 +360,12 @@ function executarComandoGamepad(acao) {
       moduloInfo.modulo === "hinos" && moduloInfo.raiz.id === "hinos-tela-leitura";
 
     if (acao === "up") {
-      if ((emLeituraBiblia || emLeituraHinos) && rolarAreaLeitura(-180)) return;
+      if ((emLeituraBiblia || emLeituraHinos) && rolarAreaLeitura(-200)) return;
       moverFocoDirecional(moduloInfo.raiz, "ArrowUp");
       return;
     }
     if (acao === "down") {
-      if ((emLeituraBiblia || emLeituraHinos) && rolarAreaLeitura(180)) return;
+      if ((emLeituraBiblia || emLeituraHinos) && rolarAreaLeitura(200)) return;
       moverFocoDirecional(moduloInfo.raiz, "ArrowDown");
       return;
     }
@@ -400,22 +396,19 @@ function executarComandoGamepad(acao) {
     if (acao === "prev") {
       if (emLeituraBiblia) document.getElementById("btn-cap-anterior")?.click();
       else if (emLeituraHinos) document.getElementById("btn-hino-anterior")?.click();
-      else rolarAreaLeitura(-420);
+      else rolarAreaLeitura(-440);
       return;
     }
     if (acao === "next") {
       if (emLeituraBiblia) document.getElementById("btn-cap-proximo")?.click();
       else if (emLeituraHinos) document.getElementById("btn-hino-proximo")?.click();
-      else rolarAreaLeitura(420);
+      else rolarAreaLeitura(440);
       return;
     }
     if (acao === "ok") {
       if (ativo && moduloInfo.raiz.contains(ativo) && ativo !== document.body) {
-        if (ativo.tagName === "INPUT") {
-          moverFocoDirecional(moduloInfo.raiz, "ArrowDown");
-        } else {
-          ativo.click();
-        }
+        if (ativo.tagName === "INPUT") moverFocoDirecional(moduloInfo.raiz, "ArrowDown");
+        else ativo.click();
       } else {
         const itens = obterItensFocaveis(moduloInfo.raiz);
         const alvo = itens.find((el) => el.tagName !== "INPUT") || itens[0];
@@ -432,22 +425,46 @@ function executarComandoGamepad(acao) {
     }
   }
 
+  if (acao === "ok") {
+    const appContainer = document.getElementById("app-container");
+    if (estaVisivel(appContainer)) {
+      const elFocado = document.activeElement;
+      if (elFocado && (elFocado.id === "btn-app-back" || elFocado.id === "btn-random-videos")) {
+        elFocado.click();
+        return;
+      }
+      const listaExibida = obterListaExibidaVideos();
+      if (listaExibida[state.kbPlaylistIndex]) {
+        const alvoId = obterIdVideo(listaExibida[state.kbPlaylistIndex]);
+        const indexOriginal = listaVideos.findIndex((v) => obterIdVideo(v) === alvoId);
+        if (indexOriginal !== -1) tocarVideo(indexOriginal);
+      }
+      return;
+    }
+
+    const menuOverlay = document.getElementById("menu-overlay");
+    if (estaVisivel(menuOverlay) && document.activeElement && document.activeElement !== document.body) {
+      document.activeElement.click();
+      return;
+    }
+  }
+
+  if (acao === "back") {
+    if (tratarEscape(null)) return;
+  }
+
   const mapaTecla = {
     up: "ArrowUp",
     down: "ArrowDown",
     left: "ArrowLeft",
     right: "ArrowRight",
-    ok: "Enter",
-    back: "Escape",
     prev: "PageUp",
     next: "PageDown"
   };
   const key = mapaTecla[acao];
   if (!key) return;
 
-  document.dispatchEvent(
-    new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })
-  );
+  document.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
 }
 
 function lerGamepad() {
@@ -459,30 +476,12 @@ function lerGamepad() {
     const hat = lerHatSwitch(gp.axes?.[9]);
 
     const comandos = [
-      {
-        id: "up",
-        ativo: Boolean(gp.buttons?.[12]?.pressed) || (gp.axes?.[1] ?? 0) < -GAMEPAD_DEADZONE || hat.up
-      },
-      {
-        id: "down",
-        ativo: Boolean(gp.buttons?.[13]?.pressed) || (gp.axes?.[1] ?? 0) > GAMEPAD_DEADZONE || hat.down
-      },
-      {
-        id: "left",
-        ativo: Boolean(gp.buttons?.[14]?.pressed) || (gp.axes?.[0] ?? 0) < -GAMEPAD_DEADZONE || hat.left
-      },
-      {
-        id: "right",
-        ativo: Boolean(gp.buttons?.[15]?.pressed) || (gp.axes?.[0] ?? 0) > GAMEPAD_DEADZONE || hat.right
-      },
-      {
-        id: "ok",
-        ativo: Boolean(gp.buttons?.[0]?.pressed) || Boolean(gp.buttons?.[2]?.pressed) || Boolean(gp.buttons?.[9]?.pressed)
-      },
-      {
-        id: "back",
-        ativo: Boolean(gp.buttons?.[1]?.pressed) || Boolean(gp.buttons?.[3]?.pressed) || Boolean(gp.buttons?.[8]?.pressed)
-      },
+      { id: "up", ativo: Boolean(gp.buttons?.[12]?.pressed) || (gp.axes?.[1] ?? 0) < -GAMEPAD_DEADZONE || hat.up },
+      { id: "down", ativo: Boolean(gp.buttons?.[13]?.pressed) || (gp.axes?.[1] ?? 0) > GAMEPAD_DEADZONE || hat.down },
+      { id: "left", ativo: Boolean(gp.buttons?.[14]?.pressed) || (gp.axes?.[0] ?? 0) < -GAMEPAD_DEADZONE || hat.left },
+      { id: "right", ativo: Boolean(gp.buttons?.[15]?.pressed) || (gp.axes?.[0] ?? 0) > GAMEPAD_DEADZONE || hat.right },
+      { id: "ok", ativo: Boolean(gp.buttons?.[0]?.pressed) || Boolean(gp.buttons?.[2]?.pressed) || Boolean(gp.buttons?.[9]?.pressed) },
+      { id: "back", ativo: Boolean(gp.buttons?.[1]?.pressed) || Boolean(gp.buttons?.[3]?.pressed) || Boolean(gp.buttons?.[8]?.pressed) },
       { id: "prev", ativo: Boolean(gp.buttons?.[4]?.pressed) || Boolean(gp.buttons?.[6]?.pressed) },
       { id: "next", ativo: Boolean(gp.buttons?.[5]?.pressed) || Boolean(gp.buttons?.[7]?.pressed) }
     ];
@@ -517,9 +516,7 @@ export function inicializarTeclado() {
   iniciarControleUSB();
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      if (tratarEscape(e)) return;
-    }
+    if (e.key === "Escape" && tratarEscape(e)) return;
 
     const loginOverlay = document.getElementById("login-overlay");
     if (estaVisivel(loginOverlay)) return;
@@ -541,14 +538,13 @@ export function inicializarTeclado() {
     if (moduloInfo) {
       garantirFocoInicialModulo(moduloInfo);
       if (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "ArrowLeft" || e.key === "ArrowRight") {
-        const emLeituraBiblia =
-          moduloInfo.modulo === "biblia" && moduloInfo.raiz.id === "tela-leitura";
-        const emLeituraHinos =
-          moduloInfo.modulo === "hinos" && moduloInfo.raiz.id === "hinos-tela-leitura";
+        const emLeitura =
+          (moduloInfo.modulo === "biblia" && moduloInfo.raiz.id === "tela-leitura") ||
+          (moduloInfo.modulo === "hinos" && moduloInfo.raiz.id === "hinos-tela-leitura");
 
-        if ((emLeituraBiblia || emLeituraHinos) && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+        if (emLeitura && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
           e.preventDefault();
-          rolarAreaLeitura(e.key === "ArrowDown" ? 180 : -180);
+          rolarAreaLeitura(e.key === "ArrowDown" ? 200 : -200);
         }
       }
       return;
