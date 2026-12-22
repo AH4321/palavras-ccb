@@ -3,16 +3,54 @@ GESTOR DE NAVEGAÇÃO POR TECLADO
 ========================================== */
 import { state } from './state.js';
 import { listaVideos } from '../data/videos.js';
-import { tocarVideo, focarCartaoVideo } from './player.js';
+import { tocarVideo, focarCartaoVideo, fecharPlayerFullscreen } from './player.js';
+import { voltarParaMenu, voltarParaAdminMenu } from './menu.js';
 
-// Função auxiliar para focar o primeiro cartão visível com base na lista filtrada e ordenada descendentemente
+function estaVisivel(el) {
+    return Boolean(el && window.getComputedStyle(el).display !== "none");
+}
+
+function obterIdVideo(video) {
+    return video ? (video.youtubeld || video.youtubeId || video.youtube_id || "") : "";
+}
+
+function obterListaOrdenadaVideos() {
+    return [...listaVideos].sort((a, b) => b.title.localeCompare(a.title));
+}
+
+function obterListaExibidaVideos() {
+    const searchBox = document.getElementById("search-input");
+    const termoBruto = searchBox ? searchBox.value : "";
+    const termos = termoBruto
+        ? termoBruto
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean)
+        : [];
+
+    const listaOrdenada = obterListaOrdenadaVideos();
+    if (termos.length === 0) return listaOrdenada;
+
+    return listaOrdenada.filter((video) => {
+        const tit = (video.title || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase();
+        return termos.every((t) => tit.includes(t));
+    });
+}
+
 function focarPrimeiroCartaoVisivel(listaExibida) {
     if (!listaExibida || listaExibida.length === 0) return;
     const cards = document.querySelectorAll('.video-card-item');
     const videoAlvo = listaExibida[0];
-    
+    const alvoId = obterIdVideo(videoAlvo);
+
     for (let i = 0; i < listaVideos.length; i++) {
-        if ((listaVideos[i].youtubeld || listaVideos[i].youtubeId) === (videoAlvo.youtubeld || videoAlvo.youtubeId)) {
+        if (obterIdVideo(listaVideos[i]) === alvoId) {
             state.kbPlaylistIndex = i;
             focarCartaoVideo(i);
             if (cards[i]) cards[i].focus();
@@ -21,11 +59,108 @@ function focarPrimeiroCartaoVisivel(listaExibida) {
     }
 }
 
+function tratarEscape(e) {
+    const playerOverlay = document.getElementById("fullscreen-player-overlay");
+    if (estaVisivel(playerOverlay)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        fecharPlayerFullscreen();
+        return true;
+    }
+
+    const formVideos = document.getElementById("admin-form-overlay");
+    const formSenhas = document.getElementById("admin-passwords-overlay");
+    if (estaVisivel(formVideos) || estaVisivel(formSenhas)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        voltarParaAdminMenu();
+        return true;
+    }
+
+    const adminMenu = document.getElementById("admin-menu-overlay");
+    const adminAuth = document.getElementById("admin-auth-overlay");
+    const placeholder = document.getElementById("placeholder-overlay");
+    if (estaVisivel(adminMenu) || estaVisivel(adminAuth) || estaVisivel(placeholder)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        voltarParaMenu();
+        window.history.replaceState({ page: "main" }, "", "");
+        return true;
+    }
+
+    const appContainer = document.getElementById("app-container");
+    if (estaVisivel(appContainer)) {
+        const searchBox = document.getElementById("search-input");
+        if (document.activeElement === searchBox && searchBox && searchBox.value.trim() !== "") {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            searchBox.value = "";
+            searchBox.dispatchEvent(new Event("input", { bubbles: true }));
+            return true;
+        }
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        voltarParaMenu();
+        window.history.replaceState({ page: "main" }, "", "");
+        return true;
+    }
+
+    const bibliaContainer = document.getElementById("biblia-container");
+    if (estaVisivel(bibliaContainer)) {
+        const telaLeitura = document.getElementById("tela-leitura");
+        const telaCapitulos = document.getElementById("tela-capitulos");
+        const telaBusca = document.getElementById("tela-resultados-busca");
+
+        if (telaLeitura && telaLeitura.classList.contains("ativa")) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            document.getElementById("btn-voltar-capitulos")?.click();
+            return true;
+        }
+        if (
+            (telaCapitulos && telaCapitulos.classList.contains("ativa")) ||
+            (telaBusca && telaBusca.classList.contains("ativa"))
+        ) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            document.getElementById("btn-voltar-livros")?.click();
+            return true;
+        }
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        voltarParaMenu();
+        window.history.replaceState({ page: "main" }, "", "");
+        return true;
+    }
+
+    const hinosContainer = document.getElementById("hinos-container");
+    if (estaVisivel(hinosContainer)) {
+        const leituraHino = document.getElementById("hinos-tela-leitura");
+        if (leituraHino && leituraHino.classList.contains("ativa")) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            document.getElementById("btn-hinos-voltar-lista")?.click();
+            return true;
+        }
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        voltarParaMenu();
+        window.history.replaceState({ page: "main" }, "", "");
+        return true;
+    }
+
+    return false;
+}
+
 export function inicializarTeclado() {
     document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+            if (tratarEscape(e)) return;
+        }
+
         const sairModal = document.getElementById("sair-modal");
-        const sairVisivel = sairModal && window.getComputedStyle(sairModal).display !== "none";
-        
+        const sairVisivel = estaVisivel(sairModal);
+
         if (sairVisivel) {
             const btnSim = document.getElementById("btn-sair-sim");
             const btnNao = document.getElementById("btn-sair-nao");
@@ -49,60 +184,45 @@ export function inicializarTeclado() {
 
         const loginOverlay = document.getElementById("login-overlay");
         const menuOverlay = document.getElementById("menu-overlay");
-        const adminModal = document.getElementById("admin-form-overlay") || document.getElementById("admin-modal");
         const appContainer = document.getElementById("app-container");
 
-        const loginVisivel = loginOverlay && window.getComputedStyle(loginOverlay).display !== "none";
-        const menuVisivel = menuOverlay && window.getComputedStyle(menuOverlay).display !== "none";
-        const adminVisivel = adminModal && window.getComputedStyle(adminModal).display !== "none";
-        const appVisivel = appContainer && window.getComputedStyle(appContainer).display !== "none";
+        const loginVisivel = estaVisivel(loginOverlay);
+        const appVisivel = estaVisivel(appContainer);
 
-        if (loginVisivel) return;        
+        if (loginVisivel) return;
 
         const elAtivo = document.activeElement;
         const emCampoTexto =
-        elAtivo &&
-        (elAtivo.tagName === "INPUT" || elAtivo.tagName === "TEXTAREA") &&
-        elAtivo.id !== "search-input";
+            elAtivo &&
+            (elAtivo.tagName === "INPUT" || elAtivo.tagName === "TEXTAREA") &&
+            elAtivo.id !== "search-input";
 
         if (
-        emCampoTexto &&
-        (e.key === "ArrowLeft" ||
-            e.key === "ArrowRight" ||
-            e.key === "Home" ||
-            e.key === "End")
+            emCampoTexto &&
+            (e.key === "ArrowLeft" ||
+                e.key === "ArrowRight" ||
+                e.key === "Home" ||
+                e.key === "End")
         ) {
-        return;
+            return;
         }
 
         // 2. TELA "PALAVRAS" (YOUTUBE TV) - GRELHA DE VÍDEOS
         if (appVisivel) {
             const searchBox = document.getElementById("search-input");
-            const termoBruto = searchBox ? searchBox.value : "";
-            const termos = termoBruto ? termoBruto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/\s+/) : [];
-            
-            // Mantém a lista ordenada de forma decrescente para coincidir com a exibição visual
-            const listaOrdenada = [...listaVideos].sort((a, b) => b.title.localeCompare(a.title));
-            const listaExibida = termos.length > 0
-                ? listaOrdenada.filter(video => {
-                    const tit = video.title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-                    return termos.every(t => tit.includes(t));
-                  })
-                : listaOrdenada;
-
+            const listaExibida = obterListaExibidaVideos();
             const gridContainer = document.getElementById("playlist");
+
             let colunas = 4;
             if (gridContainer) {
                 const computedStyle = window.getComputedStyle(gridContainer);
                 const colTemplate = computedStyle.getPropertyValue("grid-template-columns");
-                colunas = colTemplate ? colTemplate.split(" ").length : 4;
+                colunas = colTemplate ? colTemplate.split(" ").filter(Boolean).length : 4;
             }
 
-            // Define quantas linhas saltar ao premir PageUp / PageDown
             const linhasPorPagina = 3;
             const itensPorPagina = colunas * linhasPorPagina;
 
-            // --- TECLAS DE NAVEGAÇÃO RÁPIDA (PAGE UP/DOWN, HOME, END) ---
             if (e.key === "Home") {
                 e.preventDefault();
                 if (listaExibida.length > 0) {
@@ -111,7 +231,6 @@ export function inicializarTeclado() {
                 }
                 return;
             }
-
             if (e.key === "End") {
                 e.preventDefault();
                 if (listaExibida.length > 0) {
@@ -120,27 +239,21 @@ export function inicializarTeclado() {
                 }
                 return;
             }
-
             if (e.key === "PageDown") {
                 e.preventDefault();
                 if (listaExibida.length > 0) {
                     let novoIndex = state.kbPlaylistIndex + itensPorPagina;
-                    if (novoIndex >= listaExibida.length) {
-                        novoIndex = listaExibida.length - 1;
-                    }
+                    if (novoIndex >= listaExibida.length) novoIndex = listaExibida.length - 1;
                     state.kbPlaylistIndex = novoIndex;
                     focarCartaoVideo(state.kbPlaylistIndex);
                 }
                 return;
             }
-
             if (e.key === "PageUp") {
                 e.preventDefault();
                 if (listaExibida.length > 0) {
                     let novoIndex = state.kbPlaylistIndex - itensPorPagina;
-                    if (novoIndex < 0) {
-                        novoIndex = 0;
-                    }
+                    if (novoIndex < 0) novoIndex = 0;
                     state.kbPlaylistIndex = novoIndex;
                     focarCartaoVideo(state.kbPlaylistIndex);
                 }
@@ -153,7 +266,7 @@ export function inicializarTeclado() {
                     focarPrimeiroCartaoVisivel(listaExibida);
                 } else if (e.key === "ArrowUp") {
                     e.preventDefault();
-                    const btnMenu = document.getElementById("btn-app-back") || document.getElementById("btn-back") || document.querySelector("header button");
+                    const btnMenu = document.getElementById("btn-app-back") || document.querySelector("header button");
                     if (btnMenu) btnMenu.focus();
                 } else if (e.key === "ArrowRight") {
                     e.preventDefault();
@@ -223,13 +336,10 @@ export function inicializarTeclado() {
                 }
             } else if (e.key === "ArrowUp") {
                 e.preventDefault();
-                let novoIndex = state.kbPlaylistIndex - colunas;
+                const novoIndex = state.kbPlaylistIndex - colunas;
                 if (novoIndex < 0) {
-                    if (btnRandom) {
-                        btnRandom.focus();
-                    } else if (searchBox) {
-                        searchBox.focus();
-                    }
+                    if (btnRandom) btnRandom.focus();
+                    else if (searchBox) searchBox.focus();
                 } else {
                     state.kbPlaylistIndex = novoIndex;
                     focarCartaoVideo(state.kbPlaylistIndex);
@@ -246,26 +356,28 @@ export function inicializarTeclado() {
                     return;
                 }
                 if (listaExibida[state.kbPlaylistIndex]) {
-                    const videoAlvo = listaExibida[state.kbPlaylistIndex];
-                    const indexOriginal = listaVideos.findIndex(v => (v.youtubeld || v.youtubeId) === (videoAlvo.youtubeld || videoAlvo.youtubeId));
-                    if (indexOriginal !== -1) {
-                        tocarVideo(indexOriginal);
-                    }
+                    const alvoId = obterIdVideo(listaExibida[state.kbPlaylistIndex]);
+                    const indexOriginal = listaVideos.findIndex((v) => obterIdVideo(v) === alvoId);
+                    if (indexOriginal !== -1) tocarVideo(indexOriginal);
                 }
             }
             return;
         }
 
         // 3. MENU PRINCIPAL OU MODAIS
-        const botoesAtivos = Array.from(document.querySelectorAll('#menu-overlay button:not([style*="display: none"]), .btn-menu:not([style*="display: none"]), .btn-config-flutuante, .btn-sair-flutuante'))
-            .filter(btn => {
-                const rect = btn.getBoundingClientRect();
-                return rect.width > 0 && rect.height > 0;
-            });
+        if (!estaVisivel(menuOverlay)) return;
+
+        const botoesAtivos = Array.from(
+            document.querySelectorAll('#menu-overlay button:not([style*="display: none"]), .btn-config-flutuante, .btn-sair-flutuante')
+        ).filter((btn) => {
+            const rect = btn.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+        });
 
         if (botoesAtivos.length > 0) {
             let currentIndex = botoesAtivos.indexOf(document.activeElement);
             if (currentIndex === -1) currentIndex = 0;
+
             const btnConfig = document.getElementById("btn-menu-configuracao");
             const btnSair = document.getElementById("btn-sair-app");
 
@@ -282,9 +394,7 @@ export function inicializarTeclado() {
             if ((document.activeElement === btnConfig || document.activeElement === btnSair) && e.key === "ArrowUp") {
                 e.preventDefault();
                 const botoesCentrais = document.querySelectorAll('#menu-overlay .menu-grid button:not([style*="display: none"])');
-                if (botoesCentrais.length > 0) {
-                    botoesCentrais[botoesCentrais.length - 1].focus();
-                }
+                if (botoesCentrais.length > 0) botoesCentrais[botoesCentrais.length - 1].focus();
                 return;
             }
 
@@ -300,7 +410,6 @@ export function inicializarTeclado() {
                 e.preventDefault();
                 const elementoFocado = document.activeElement;
                 if (elementoFocado) elementoFocado.click();
-                return;
             }
         }
     });
