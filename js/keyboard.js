@@ -6,11 +6,11 @@ import { listaVideos } from "../data/videos.js";
 import { tocarVideo, focarCartaoVideo, fecharPlayerFullscreen } from "./player.js";
 import { voltarParaMenu, voltarParaAdminMenu } from "./menu.js";
 
-const GAMEPAD_DEADZONE = 0.55;
-const GAMEPAD_REPEAT_DELAY_MS = 190;
+const CONTROLE_ZONA_MORTA = 0.55;
+const CONTROLE_INTERVALO_REPETICAO_MS = 190;
 
-let gamepadLoopId = null;
-let ultimoDisparoGamepad = {};
+let controleLoopId = null;
+let ultimoComandoControle = {};
 let ultimoModuloChave = "";
 
 function estaVisivel(el) {
@@ -150,6 +150,22 @@ function garantirFocoInicialModulo(moduloInfo) {
 
 // Nas listas da Biblia e do Hinario, as setas laterais percorrem os cartoes
 // em ordem, inclusive quando o foco comeca no botao Menu do cabecalho.
+// Navegacao lateral no cabecalho: Menu <-> busca/controles.
+function moverHorizontalCabecalho(moduloInfo, direcao) {
+  const raiz = moduloInfo?.raiz;
+  const ativo = document.activeElement;
+  const cabecalho = raiz?.querySelector("header");
+  if (!cabecalho || !cabecalho.contains(ativo)) return false;
+  if (ativo?.matches("input, textarea")) return false;
+  const itens = obterItensFocaveis(cabecalho);
+  if (itens.length < 2) return false;
+  const indice = itens.indexOf(ativo);
+  if (indice < 0) return false;
+  const passo = direcao === "ArrowRight" ? 1 : -1;
+  const proximo = (indice + passo + itens.length) % itens.length;
+  aplicarFocoComDestaque(itens[proximo], { scrollIntoView: true });
+  return true;
+}
 function moverHorizontalNaLista(moduloInfo, direcao) {
   const raiz = moduloInfo?.raiz;
   if (!raiz) return false;
@@ -345,7 +361,7 @@ function lerHatSwitch(axisVal) {
   };
 }
 
-function executarComandoGamepad(acao) {
+function executarComandoControle(acao) {
   const ativo = document.activeElement;
   const emInput = ativo && (ativo.tagName === "INPUT" || ativo.tagName === "TEXTAREA");
   if (acao === "back" && emInput) {
@@ -378,7 +394,7 @@ function executarComandoGamepad(acao) {
         document.getElementById(leitura.modulo === "biblia" ? "btn-cap-anterior" : "btn-hino-anterior")?.click();
         return;
       }
-      if (!moverHorizontalNaLista(moduloInfo, "ArrowLeft")) moverFocoDirecional(moduloInfo.raiz, "ArrowLeft");
+      if (!moverHorizontalCabecalho(moduloInfo, "ArrowLeft") && !moverHorizontalNaLista(moduloInfo, "ArrowLeft")) moverFocoDirecional(moduloInfo.raiz, "ArrowLeft");
       return;
     }
     if (acao === "right") {
@@ -386,7 +402,7 @@ function executarComandoGamepad(acao) {
         document.getElementById(leitura.modulo === "biblia" ? "btn-cap-proximo" : "btn-hino-proximo")?.click();
         return;
       }
-      if (!moverHorizontalNaLista(moduloInfo, "ArrowRight")) moverFocoDirecional(moduloInfo.raiz, "ArrowRight");
+      if (!moverHorizontalCabecalho(moduloInfo, "ArrowRight") && !moverHorizontalNaLista(moduloInfo, "ArrowRight")) moverFocoDirecional(moduloInfo.raiz, "ArrowRight");
       return;
     }
     if (acao === "prev") {
@@ -435,7 +451,7 @@ function executarComandoGamepad(acao) {
   }
 }
 
-function lerGamepad() {
+function lerControleUSB() {
   const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
   const gp = Array.from(gamepads).find((pad) => pad && pad.connected);
 
@@ -443,10 +459,10 @@ function lerGamepad() {
     const agora = performance.now();
     const hat = lerHatSwitch(gp.axes?.[9]);
     const comandos = [
-      { id: "up", ativo: Boolean(gp.buttons?.[12]?.pressed) || (gp.axes?.[1] ?? 0) < -GAMEPAD_DEADZONE || hat.up },
-      { id: "down", ativo: Boolean(gp.buttons?.[13]?.pressed) || (gp.axes?.[1] ?? 0) > GAMEPAD_DEADZONE || hat.down },
-      { id: "left", ativo: Boolean(gp.buttons?.[14]?.pressed) || (gp.axes?.[0] ?? 0) < -GAMEPAD_DEADZONE || hat.left },
-      { id: "right", ativo: Boolean(gp.buttons?.[15]?.pressed) || (gp.axes?.[0] ?? 0) > GAMEPAD_DEADZONE || hat.right },
+      { id: "up", ativo: Boolean(gp.buttons?.[12]?.pressed) || (gp.axes?.[1] ?? 0) < -CONTROLE_ZONA_MORTA || hat.up },
+      { id: "down", ativo: Boolean(gp.buttons?.[13]?.pressed) || (gp.axes?.[1] ?? 0) > CONTROLE_ZONA_MORTA || hat.down },
+      { id: "left", ativo: Boolean(gp.buttons?.[14]?.pressed) || (gp.axes?.[0] ?? 0) < -CONTROLE_ZONA_MORTA || hat.left },
+      { id: "right", ativo: Boolean(gp.buttons?.[15]?.pressed) || (gp.axes?.[0] ?? 0) > CONTROLE_ZONA_MORTA || hat.right },
       { id: "ok", ativo: Boolean(gp.buttons?.[0]?.pressed) || Boolean(gp.buttons?.[2]?.pressed) || Boolean(gp.buttons?.[9]?.pressed) },
       { id: "back", ativo: Boolean(gp.buttons?.[1]?.pressed) || Boolean(gp.buttons?.[3]?.pressed) || Boolean(gp.buttons?.[8]?.pressed) },
       { id: "prev", ativo: Boolean(gp.buttons?.[4]?.pressed) || Boolean(gp.buttons?.[6]?.pressed) },
@@ -455,27 +471,27 @@ function lerGamepad() {
 
     for (const cmd of comandos) {
       if (!cmd.ativo) {
-        ultimoDisparoGamepad[cmd.id] = 0;
+        ultimoComandoControle[cmd.id] = 0;
         continue;
       }
-      const anterior = ultimoDisparoGamepad[cmd.id] || 0;
-      if (agora - anterior >= GAMEPAD_REPEAT_DELAY_MS) {
-        ultimoDisparoGamepad[cmd.id] = agora;
-        executarComandoGamepad(cmd.id);
+      const anterior = ultimoComandoControle[cmd.id] || 0;
+      if (agora - anterior >= CONTROLE_INTERVALO_REPETICAO_MS) {
+        ultimoComandoControle[cmd.id] = agora;
+        executarComandoControle(cmd.id);
       }
     }
   }
-  gamepadLoopId = window.requestAnimationFrame(lerGamepad);
+  controleLoopId = window.requestAnimationFrame(lerControleUSB);
 }
 
 function iniciarControleUSB() {
-  if (gamepadLoopId !== null || typeof navigator.getGamepads !== "function") return;
+  if (controleLoopId !== null || typeof navigator.getGamepads !== "function") return;
   window.addEventListener("gamepadconnected", () => {
-    if (gamepadLoopId === null) {
-      gamepadLoopId = window.requestAnimationFrame(lerGamepad);
+    if (controleLoopId === null) {
+      controleLoopId = window.requestAnimationFrame(lerControleUSB);
     }
   });
-  gamepadLoopId = window.requestAnimationFrame(lerGamepad);
+  controleLoopId = window.requestAnimationFrame(lerControleUSB);
 }
 
 export function inicializarTeclado() {
@@ -535,7 +551,7 @@ export function inicializarTeclado() {
         e.preventDefault();
         e.stopImmediatePropagation();
         const moveu = (e.key === "ArrowLeft" || e.key === "ArrowRight")
-          ? moverHorizontalNaLista(moduloInfo, e.key) || moverFocoDirecional(moduloInfo.raiz, e.key)
+          ? moverHorizontalCabecalho(moduloInfo, e.key) || moverHorizontalNaLista(moduloInfo, e.key) || moverFocoDirecional(moduloInfo.raiz, e.key)
           : moverFocoDirecional(moduloInfo.raiz, e.key);
         // Se o foco estiver no Menu e nao houver item lateral, entrar na grade.
         if (!moveu && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
