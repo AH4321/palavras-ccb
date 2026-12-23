@@ -3,7 +3,7 @@
  */
 import { state } from "./state.js";
 import { listaVideos } from "../data/videos.js";
-import { tocarVideo, focarCartaoVideo, fecharPlayerFullscreen } from "./player.js";
+import { fecharPlayerFullscreen } from "./player.js";
 import { voltarParaMenu, voltarParaAdminMenu } from "./menu.js";
 
 const CONTROLE_ZONA_MORTA = 0.55;
@@ -67,18 +67,10 @@ function aplicarFocoComDestaque(el, opcoes = {}) {
 }
 
 function focarPrimeiroCartaoVisivel(listaExibida) {
-  if (!listaExibida || listaExibida.length === 0) return;
-  const cards = document.querySelectorAll(".video-card-item");
-  const videoAlvo = listaExibida[0];
-  const alvoId = obterIdVideo(videoAlvo);
-  for (let i = 0; i < listaVideos.length; i++) {
-    if (obterIdVideo(listaVideos[i]) === alvoId) {
-      state.kbPlaylistIndex = i;
-      focarCartaoVideo(i);
-      if (cards[i]) aplicarFocoComDestaque(cards[i], { scrollIntoView: true });
-      break;
-    }
-  }
+  const cards = document.querySelectorAll("#playlist .video-card-item");
+  if (!cards.length) return;
+  state.kbPlaylistIndex = 0;
+  aplicarFocoComDestaque(cards[0], { scrollIntoView: true });
 }
 
 function obterModuloAtivo() {
@@ -555,10 +547,10 @@ export function inicializarTeclado() {
       }
       const itensPorPagina = colunas * 3;
 
-      if (e.key === "Home" && listaExibida.length > 0) { e.preventDefault(); state.kbPlaylistIndex = 0; focarCartaoVideo(0); return; }
-      if (e.key === "End" && listaExibida.length > 0) { e.preventDefault(); state.kbPlaylistIndex = listaExibida.length - 1; focarCartaoVideo(state.kbPlaylistIndex); return; }
-      if (e.key === "PageDown" && listaExibida.length > 0) { e.preventDefault(); state.kbPlaylistIndex = Math.min(listaExibida.length - 1, state.kbPlaylistIndex + itensPorPagina); focarCartaoVideo(state.kbPlaylistIndex); return; }
-      if (e.key === "PageUp" && listaExibida.length > 0) { e.preventDefault(); state.kbPlaylistIndex = Math.max(0, state.kbPlaylistIndex - itensPorPagina); focarCartaoVideo(state.kbPlaylistIndex); return; }
+      if (e.key === "Home" && listaExibida.length > 0) { e.preventDefault(); state.kbPlaylistIndex = 0; focarPrimeiroCartaoVisivel(listaExibida); return; }
+      if (e.key === "End" && listaExibida.length > 0) { e.preventDefault(); state.kbPlaylistIndex = listaExibida.length - 1; aplicarFocoComDestaque(document.querySelectorAll("#playlist .video-card-item")[state.kbPlaylistIndex], { scrollIntoView: true }); return; }
+      if (e.key === "PageDown" && listaExibida.length > 0) { e.preventDefault(); state.kbPlaylistIndex = Math.min(listaExibida.length - 1, state.kbPlaylistIndex + itensPorPagina); aplicarFocoComDestaque(document.querySelectorAll("#playlist .video-card-item")[state.kbPlaylistIndex], { scrollIntoView: true }); return; }
+      if (e.key === "PageUp" && listaExibida.length > 0) { e.preventDefault(); state.kbPlaylistIndex = Math.max(0, state.kbPlaylistIndex - itensPorPagina); aplicarFocoComDestaque(document.querySelectorAll("#playlist .video-card-item")[state.kbPlaylistIndex], { scrollIntoView: true }); return; }
 
       const btnRandom = document.getElementById("btn-random-videos");
       const btnMenu = document.getElementById("btn-app-back");
@@ -582,19 +574,28 @@ export function inicializarTeclado() {
         return;
       }
 
-      if (e.key === "ArrowRight" && listaExibida.length > 0) { e.preventDefault(); state.kbPlaylistIndex = (state.kbPlaylistIndex + 1) % listaExibida.length; focarCartaoVideo(state.kbPlaylistIndex); }
-      else if (e.key === "ArrowLeft" && listaExibida.length > 0) { e.preventDefault(); state.kbPlaylistIndex = (state.kbPlaylistIndex - 1 + listaExibida.length) % listaExibida.length; focarCartaoVideo(state.kbPlaylistIndex); }
-      else if (e.key === "ArrowDown" && listaExibida.length > 0) { e.preventDefault(); state.kbPlaylistIndex = Math.min(listaExibida.length - 1, state.kbPlaylistIndex + colunas); focarCartaoVideo(state.kbPlaylistIndex); }
-      else if (e.key === "ArrowUp") {
+      const cards = Array.from(document.querySelectorAll("#playlist .video-card-item"));
+      const indiceFocado = cards.indexOf(document.activeElement);
+      if (indiceFocado >= 0) state.kbPlaylistIndex = indiceFocado;
+      const focarIndice = (indice) => {
+        if (!cards.length) return;
+        const novo = Math.max(0, Math.min(cards.length - 1, indice));
+        state.kbPlaylistIndex = novo;
+        aplicarFocoComDestaque(cards[novo], { scrollIntoView: true });
+      };
+      if (e.key === "ArrowRight" && cards.length) {
+        e.preventDefault(); focarIndice((state.kbPlaylistIndex + 1) % cards.length);
+      } else if (e.key === "ArrowLeft" && cards.length) {
+        e.preventDefault(); focarIndice((state.kbPlaylistIndex - 1 + cards.length) % cards.length);
+      } else if (e.key === "ArrowDown" && cards.length) {
+        e.preventDefault(); focarIndice(state.kbPlaylistIndex + colunas);
+      } else if (e.key === "ArrowUp") {
         e.preventDefault();
         const novoIndex = state.kbPlaylistIndex - colunas;
-        if (novoIndex < 0) btnRandom ? aplicarFocoComDestaque(btnRandom) : aplicarFocoComDestaque(searchBox);
-        else { state.kbPlaylistIndex = novoIndex; focarCartaoVideo(novoIndex); }
-      } else if (e.key === "Enter" && listaExibida[state.kbPlaylistIndex]) {
-        e.preventDefault();
-        const alvoId = obterIdVideo(listaExibida[state.kbPlaylistIndex]);
-        const indexOriginal = listaVideos.findIndex((v) => obterIdVideo(v) === alvoId);
-        if (indexOriginal !== -1) tocarVideo(indexOriginal);
+        if (novoIndex < 0) aplicarFocoComDestaque(btnRandom || searchBox);
+        else focarIndice(novoIndex);
+      } else if (e.key === "Enter" && cards[state.kbPlaylistIndex]) {
+        e.preventDefault(); cards[state.kbPlaylistIndex].click();
       }
       return;
     }
