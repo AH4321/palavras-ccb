@@ -569,7 +569,7 @@ export function inicializarTeclado() {
       }
       if (elAtivo === btnMenu) {
         if (e.key === "ArrowRight") { e.preventDefault(); aplicarFocoComDestaque(searchBox); }
-        else if (e.key === "ArrowDown") { e.preventDefault(); btnRandom ? aplicarFocoComDestaque(btnRandom) : focarPrimeiroCartaoVisivel(listaExibida); }
+        else if (e.key === "ArrowDown") { e.preventDefault(); focarPrimeiroCartaoVisivel(listaExibida); }
         else if (e.key === "Enter") { e.preventDefault(); btnMenu?.click(); }
         return;
       }
