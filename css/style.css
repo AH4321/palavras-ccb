@@ -956,3 +956,13 @@ ADAPTAÇÃO EXCLUSIVA PARA TELEMÓVEIS (MOBILE)
 .btn-toggle-password:hover {
   color: var(--ccb-blue);
 }
+
+/* Foco uniforme dos botoes Menu em Palavras, Biblia e Hinario */
+.btn-back-menu:focus,
+.btn-back-menu:focus-visible,
+.btn-back-menu.kb-focus {
+  background: var(--ccb-gold) !important;
+  color: var(--ccb-dark-blue) !important;
+  border-color: var(--ccb-gold) !important;
+  outline: 2px solid var(--ccb-white);
+}
