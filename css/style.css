@@ -24,7 +24,9 @@ body {
   min-height: 100vh;
 }
 
-/* ===== OVERLAYS E MODAIS ===== */
+/* ==========================================
+   OVERLAYS E MODAIS 
+========================================== */
 #login-overlay,
 #menu-overlay,
 .modal-overlay {
@@ -35,7 +37,7 @@ body {
   height: 100%;
   background: rgba(6, 23, 46, 0.95);
   display: flex;
-  justify-content: center;
+  justify-content: center; 
   align-items: center;
   z-index: 2000;
 }
@@ -45,16 +47,18 @@ body {
   display: none;
 }
 
-/* ===== CARDS DE LOGIN E ADMINISTRAÇÃO ===== */
+/* ==========================================
+   CARDS DE LOGIN E ADMINISTRAÇÃO
+========================================== */
 .login-card,
 .admin-card,
 .menu-card {
-  background: #fff;
+  background: #fff; 
   padding: 2.5rem 2rem 2rem 2rem;
   border-radius: 8px;
   border-top: 5px solid var(--ccb-gold);
   text-align: center;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.5);
   max-width: 500px;
   width: 92%;
   position: relative;
@@ -63,7 +67,7 @@ body {
 }
 
 .login-card h2,
-.admin-card h2,
+.admin-card h2, 
 .menu-card h2 {
   color: var(--ccb-blue);
   margin-bottom: 0.5rem;
@@ -78,7 +82,9 @@ body {
   margin-bottom: 1.5rem;
 }
 
-/* ===== INPUTS E FORMULÁRIOS ===== */
+/* ==========================================
+   INPUTS E FORMULÁRIOS
+========================================== */
 .login-card input,
 .admin-card input {
   width: 100%;
@@ -96,12 +102,14 @@ body {
   box-shadow: 0 0 5px rgba(11, 37, 69, 0.3);
 }
 
-/* ===== BOTÕES DE AÇÃO E FORMULÁRIOS ===== */
+/* ==========================================
+   BOTÕES DE AÇÃO E FORMULÁRIOS
+========================================== */
 .login-card button[type="submit"],
 .admin-card button[type="submit"],
 .admin-card button.btn-action,
 #btn-save-gh,
-#btn-save-pass,
+#btn-save-pass, 
 .save-password-button,
 .gray-button,
 .admin-back-button {
@@ -129,10 +137,12 @@ body {
 .admin-back-button:hover {
   background: var(--ccb-gold) !important;
   color: var(--ccb-dark-blue) !important;
-  border-top: 5px solid var(--ccb-gold) !important;
-}
+  border-top: 5px solid var(--ccb-gold) !important; 
+} 
 
-/* ===== MENU PRINCIPAL E ADMIN (.btn-menu) ===== */
+/* ==========================================
+   MENU PRINCIPAL E ADMIN (.btn-menu)
+========================================== */
 .menu-grid {
   display: flex;
   flex-direction: column;
@@ -155,19 +165,21 @@ body {
   align-items: center;
   justify-content: center;
   gap: 10px;
-}
+} 
 
 .btn-menu:hover,
 .btn-menu:focus,
 .btn-menu.kb-focus {
   background: var(--ccb-gold) !important;
   color: var(--ccb-dark-blue) !important;
-  border-top: 6px solid var(--ccb-gold) !important;
+  border-top: 6px solid var(--ccb-gold) !important; 
   transform: translateY(-2px);
   outline: 2px solid var(--ccb-dark-blue);
 }
 
-/* ===== BOTÃO DE FECHAR MODAL ===== */
+/* ==========================================
+   BOTÃO DE FECHAR MODAL
+========================================== */
 button.btn-close {
   position: absolute;
   top: 10px;
@@ -181,7 +193,7 @@ button.btn-close {
   color: #888;
   cursor: pointer;
   display: flex;
-  align-items: center;
+  align-items: center; 
   justify-content: center;
   z-index: 10;
 }
@@ -192,7 +204,9 @@ button.btn-close:focus {
   outline: none;
 }
 
-/* ===== PAINEL ADMINISTRATIVO DE VÍDEOS ===== */
+/* ==========================================
+   PAINEL ADMINISTRATIVO DE VÍDEOS
+========================================== */
 .admin-manage-section {
   text-align: left;
   margin-top: 15px;
@@ -207,7 +221,7 @@ button.btn-close:focus {
 }
 
 .admin-video-list {
-  list-style: none;
+  list-style: none; 
   max-height: 180px;
   overflow-y: auto;
   border: 1px solid #ccc;
@@ -235,7 +249,7 @@ button.btn-close:focus {
   margin-right: 10px;
 }
 
-.btn-delete-item {
+.btn-delete-item { 
   background: var(--ccb-red) !important;
   color: #fff !important;
   border: none;
@@ -284,7 +298,9 @@ button.btn-close:focus {
   color: #555 !important;
 }
 
-/* ===== ESTILOS DA APLICAÇÃO "PALAVRAS" (YOUTUBE TV) ===== */
+/* ==========================================
+ESTILOS DA APLICAÇÃO "PALAVRAS" (YOUTUBE TV)
+========================================== */
 #app-container {
   display: none;
   width: 98vw;
@@ -294,7 +310,7 @@ button.btn-close:focus {
   border-radius: 10px;
   border: 2px solid var(--ccb-gold);
   overflow: hidden;
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 15px 40px rgba(0,0,0,0.7);
   margin: auto;
   flex-direction: column;
   position: relative;
@@ -352,7 +368,7 @@ button.btn-close:focus {
   color: var(--ccb-dark-blue);
 }
 
-/* Grupo de Busca e Botão Aleatório */
+/* Grupo de Busca e Botão Aleatório (PC) */
 .header-search-random-group {
   display: flex;
   align-items: center;
@@ -387,6 +403,7 @@ button.btn-close:focus {
   margin-bottom: 0;
 }
 
+/* Estilo do Botão Aleatório (Idêntico ao Menu) */
 .tv-header .btn-random-tv {
   background: transparent;
   border: 1px solid var(--ccb-gold);
@@ -482,31 +499,6 @@ button.btn-close:focus {
   word-break: break-word;
 }
 
-/* Destaque de livros, capítulos e versículos nos títulos dos vídeos */
-.video-card-title .video-ref-destaque {
-  color: var(--ccb-gold);
-  font-weight: 700;
-  background: rgba(197, 160, 89, 0.16);
-  padding: 0 4px;
-  border-radius: 3px;
-  box-decoration-break: clone;
-}
-
-.video-card-title .video-ref-livro {
-  font-weight: 800;
-}
-
-.video-card-title .video-ref-capvers,
-.video-card-title .video-ref-num {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.video-card-item:hover .video-card-title .video-ref-destaque,
-.video-card-item.kb-focus .video-card-title .video-ref-destaque {
-  background: rgba(197, 160, 89, 0.28);
-}
-
 /* BOTÃO FLUTUANTE DE CONFIGURAÇÃO */
 .btn-config-flutuante {
   position: fixed;
@@ -538,7 +530,9 @@ button.btn-close:focus {
   outline: 3px solid var(--ccb-white);
 }
 
-/* ADAPTAÇÃO EXCLUSIVA PARA TELEMÓVEIS (MOBILE) */
+/* ==========================================
+ADAPTAÇÃO EXCLUSIVA PARA TELEMÓVEIS (MOBILE)
+========================================== */
 @media (max-width: 767px) {
   body {
     min-height: 100vh;
@@ -547,7 +541,7 @@ button.btn-close:focus {
     display: block !important;
   }
 
-  #app-container [style*="display: block"] {
+  #app-container[style*="display: block"] {
     display: flex !important;
     width: 100% !important;
     max-width: 100% !important;
@@ -560,6 +554,7 @@ button.btn-close:focus {
     overflow: visible !important;
   }
 
+  
   .tv-header {
     position: sticky !important;
     top: 0;
@@ -588,7 +583,7 @@ button.btn-close:focus {
   .header-search-random-group {
     width: 100% !important;
     display: flex !important;
-    flex-direction: column !important;
+    flex-direction: column !important; /* Linha 2: Busca, Linha 3: Botão Aleatório */
     align-items: stretch !important;
     gap: 8px !important;
     margin-top: 0 !important;
@@ -597,18 +592,18 @@ button.btn-close:focus {
   .tv-search-container {
     max-width: 100% !important;
     width: 100% !important;
-    order: 1 !important;
+    order: 1 !important; /* Força a barra de busca a ficar acima */
   }
 
   .tv-random-section {
     width: 100% !important;
-    order: 2 !important;
+    order: 2 !important; /* Força o botão aleatório a ficar abaixo da busca */
   }
 
   .tv-header .btn-random-tv {
     width: 100% !important;
     text-align: center !important;
-    padding: 10px !important;
+    padding: 8px 10px !important;
   }
 
   .tv-main-content {
@@ -616,6 +611,7 @@ button.btn-close:focus {
     flex-direction: column !important;
     height: auto !important;
     overflow: visible !important;
+    padding: 15px !important;
     padding: 20px 12px !important;
   }
 
@@ -627,42 +623,297 @@ button.btn-close:focus {
     height: auto !important;
     padding-top: 15px !important;
   }
-
+  /* FORÇA O PRIMEIRO CARTÃO A AFASTAR-SE DO CABEÇALHO FIXO NO TELEMÓVEL */
   .tv-grid-container .video-card-item:first-child {
     margin-top: 25px !important;
   }
 }
 
-/* MEDIA QUERY PARA COMPUTADORES / TELAS MAIORES */
+/* ==========================================
+   MEDIA QUERY PARA COMPUTADORES / TELAS MAIORES
+========================================== */
 @media (min-width: 768px) {
   .tv-header {
     flex-wrap: nowrap;
     padding: 1rem 2rem;
   }
-
+  
   .tv-header h1 {
     font-size: 1.6rem;
     order: unset;
   }
-
+  
   .btn-back-menu {
     order: unset;
     font-size: 0.9rem;
     padding: 6px 12px;
   }
-
+  
   .tv-search-container {
     width: auto;
     order: unset;
     margin-top: 0;
-  }
-
+  }  
+  
   .tv-search-container input {
     width: 320px;
   }
-
+  
   .tv-main-content {
     padding: 1.5rem 2rem;
+  }
+}
+
+
+/* --- BOTÃO ALEATÓRIO --- */
+/* --- ORGANIZAÇÃO DO BOTÃO E BUSCA NO CABEÇALHO --- */
+
+.header-search-random-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  justify-content: flex-end; /* Alinha os itens à direita no PC */
+}
+
+.tv-search-container {
+  flex: 1;
+  max-width: 320px;
+  margin-top: 0;
+}
+
+.tv-random-section {
+  margin-bottom: 0;
+}
+
+/* Estilo do botão idêntico ao botão de Menu original */
+.tv-header .btn-random-tv {
+  background: transparent;
+  border: 1px solid var(--ccb-gold);
+  color: var(--ccb-gold);
+  font-size: 0.8rem;
+  font-weight: bold;
+  cursor: pointer;
+  padding: 5px 10px;
+  border-radius: 4px;
+  transition: all 0.2s;
+  box-shadow: none;
+  white-space: nowrap;
+  width: auto;
+}
+
+.tv-header .btn-random-tv:hover,
+.tv-header .btn-random-tv.kb-focus {
+  background: var(--ccb-gold);
+  color: var(--ccb-dark-blue);
+  transform: none;
+  outline: none;
+}
+
+/* --- ADAPTAÇÃO PARA TELEMÓVEIS (Mobile) --- */
+@media (max-width: 767px) {
+  .header-search-random-group {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important; /* Empilha: busca em cima, botão embaixo */
+    align-items: stretch !important;
+    gap: 8px !important;
+    margin-top: 8px !important;
+  }
+  
+  .tv-search-container {
+    max-width: 100% !important;
+    width: 100% !important;
+    order: 1 !important; /* Força a busca a ser a primeira */
+  }
+
+  .tv-random-section {
+    width: 100% !important;
+    order: 2 !important; /* Força o botão a ser o segundo (abaixo da busca) */
+  }
+
+  .tv-header .btn-random-tv {
+    width: 100% !important;
+    text-align: center !important;
+    padding: 8px 10px !important;
+  }
+}
+
+/* ==========================================
+ESTILOS DO CABEÇALHO E BOTÕES DO TOPO
+========================================== */
+.tv-header {
+  background: var(--ccb-blue);
+  color: var(--ccb-white);
+  padding: 10px 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-bottom: 3px solid var(--ccb-gold);
+  width: 100%;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.tv-header-top {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.tv-header h1 {
+  font-size: 1.15rem;
+  color: var(--ccb-gold);
+  letter-spacing: 0.5px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.btn-back-menu {
+  background: transparent;
+  border: 1px solid var(--ccb-gold);
+  color: var(--ccb-gold);
+  font-size: 0.8rem;
+  font-weight: bold;
+  cursor: pointer;
+  padding: 5px 10px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.btn-back-menu:hover {
+  background: var(--ccb-gold);
+  color: var(--ccb-dark-blue);
+}
+
+/* Grupo de Busca e Botão Aleatório no PC (Lado a Lado) */
+.header-search-random-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.tv-search-container {
+  flex: 1;
+  max-width: 320px;
+  margin-top: 0;
+}
+
+.tv-search-container input {
+  width: 100%;
+  padding: 0.5rem 0.8rem;
+  border-radius: 6px;
+  border: 2px solid var(--ccb-gold);
+  background: #fff;
+  color: var(--ccb-dark-blue);
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.tv-random-section {
+  margin-bottom: 0;
+}
+
+.tv-header .btn-random-tv {
+  background: transparent;
+  border: 1px solid var(--ccb-gold);
+  color: var(--ccb-gold);
+  font-size: 0.8rem;
+  font-weight: bold;
+  cursor: pointer;
+  padding: 5px 10px;
+  border-radius: 4px;
+  transition: all 0.2s;
+  white-space: nowrap;
+  width: auto;
+}
+
+.tv-header .btn-random-tv:hover,
+.tv-header .btn-random-tv.kb-focus {
+  background: var(--ccb-gold);
+  color: var(--ccb-dark-blue);
+  outline: none;
+}
+
+/* ==========================================
+BOTÕES FLUTUANTES (CONFIGURAÇÃO E SAIR)
+========================================== */
+.btn-config-flutuante {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  z-index: 9999;
+  background-color: var(--ccb-blue);
+  color: var(--ccb-gold);
+  border: 2px solid var(--ccb-gold);
+  border-radius: 50%;
+  width: 55px;
+  height: 55px;
+  font-size: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+}
+
+.btn-config-flutuante:hover,
+.btn-config-flutuante.kb-focus {
+  background-color: var(--ccb-gold);
+  color: var(--ccb-dark-blue);
+  transform: scale(1.1);
+}
+
+
+/* ==========================================
+ADAPTAÇÃO EXCLUSIVA PARA TELEMÓVEIS (MOBILE)
+========================================== */
+@media (max-width: 767px) {
+  .tv-header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    padding: 10px 12px !important;
+  }
+
+  .tv-header-top {
+    width: 100% !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+  }
+
+  .header-search-random-group {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important; 
+    align-items: stretch !important;
+    gap: 8px !important;
+    margin-top: 0 !important;
+  }
+
+  .tv-search-container {
+    max-width: 100% !important;
+    width: 100% !important;
+    order: 1 !important; /* Barra de busca fica na 2ª linha */
+  }
+
+  .tv-random-section {
+    width: 100% !important;
+    order: 2 !important; /* Botão aleatório fica na 3ª linha */
+  }
+
+  .tv-header .btn-random-tv {
+    width: 100% !important;
+    text-align: center !important;
+    padding: 10px !important;
   }
 }
 
@@ -682,7 +933,7 @@ button.btn-close:focus {
 .password-field-wrapper input {
   width: 100% !important;
   margin-bottom: 0 !important;
-  padding-right: 40px !important;
+  padding-right: 40px !important; /* Espaço para o botão do olhinho */
 }
 
 .btn-toggle-password {
@@ -706,7 +957,7 @@ button.btn-close:focus {
   color: var(--ccb-blue);
 }
 
-/* Foco uniforme dos botões Menu em Palavras, Bíblia e Hinário */
+/* Foco uniforme dos botoes Menu em Palavras, Biblia e Hinario */
 .btn-back-menu:focus,
 .btn-back-menu:focus-visible,
 .btn-back-menu.kb-focus {
