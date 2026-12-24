@@ -6,6 +6,65 @@ let ytPlayerInstance = null;
 let youtubeApiPromise = null;
 let wakeLock = null;
 
+function escaparHtml(texto) {
+  return String(texto || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+const LIVROS_BIBLICOS_REGEX = [
+  'Gênesis', 'Genesis', 'Êxodo', 'Exodo', 'Levítico', 'Levitico', 'Números', 'Numeros',
+  'Deuteronômio', 'Deuteronomio', 'Josué', 'Josue', 'Juízes', 'Juizes', 'Rute',
+  '1\\s*Samuel', '2\\s*Samuel', '1\\s*Reis', '2\\s*Reis',
+  '1\\s*Crônicas', '1\\s*Cronicas', '2\\s*Crônicas', '2\\s*Cronicas',
+  'Esdras', 'Neemias', 'Ester', 'Jó', 'Jo', 'Salmos', 'Provérbios', 'Proverbios',
+  'Eclesiastes', 'Cantares', 'Isaías', 'Isaias', 'Jeremias', 'Lamentações', 'Lamentacoes',
+  'Ezequiel', 'Daniel', 'Oséias', 'Oseias', 'Joel', 'Amós', 'Amos', 'Obadias', 'Jonas',
+  'Miquéias', 'Miqueias', 'Naum', 'Habacuque', 'Sofonias', 'Ageu', 'Zacarias', 'Malaquias',
+  'Mateus', 'Marcos', 'Lucas', 'João', 'Joao', 'Atos', 'Romanos',
+  '1\\s*Coríntios', '1\\s*Corintios', '2\\s*Coríntios', '2\\s*Corintios',
+  'Gálatas', 'Galatas', 'Efésios', 'Efesios', 'Filipenses', 'Colossenses',
+  '1\\s*Tessalonicenses', '2\\s*Tessalonicenses',
+  '1\\s*Timóteo', '1\\s*Timoteo', '2\\s*Timóteo', '2\\s*Timoteo',
+  'Tito', 'Filemom', 'Hebreus', 'Tiago',
+  '1\\s*Pedro', '2\\s*Pedro', '1\\s*João', '1\\s*Joao', '2\\s*João', '2\\s*Joao', '3\\s*João', '3\\s*Joao',
+  'Judas', 'Apocalipse'
+].join('|');
+
+function destacarReferenciasBiblicas(titulo) {
+  const seguro = escaparHtml(titulo);
+  const placeholders = [];
+
+  const guardarDestaque = (conteudo, classeExtra = '') => {
+    const token = `\u0000REF${placeholders.length}\u0000`;
+    const classes = classeExtra ? `video-ref-destaque ${classeExtra}` : 'video-ref-destaque';
+    placeholders.push(`<span class="${classes}">${conteudo}</span>`);
+    return token;
+  };
+
+  // 1) Livro + opcionalmente capítulo e versículo (ex.: João 3:16, 1 Pedro 2:9-10, Salmos 23)
+  const regexLivroRef = new RegExp(
+    `\\b(${LIVROS_BIBLICOS_REGEX})(?:\\s+(\\d{1,3}(?:[:.]\\d{1,3}(?:[-–]\\d{1,3})?)?))?`,
+    'gi'
+  );
+
+  let texto = seguro.replace(regexLivroRef, (_, livro, capVers) => {
+    const livroHtml = `<span class="video-ref-livro">${livro}</span>`;
+    const refHtml = capVers ? ` <span class="video-ref-capvers">${capVers}</span>` : '';
+    return guardarDestaque(`${livroHtml}${refHtml}`, 'video-ref-livro-grupo');
+  });
+
+  // 2) Referências numéricas soltas (cap:vers ou cap. X / vers. Y)
+  texto = texto.replace(
+    /(?<![\w\u0000])(\d{1,3}:\d{1,3}(?:[-–]\d{1,3})?|\b(?:cap\.?|capítulo|capitulo|vers\.?|versículo|versiculo)\s*\d{1,3}(?:[-–]\d{1,3})?)/gi,
+    (trecho) => guardarDestaque(trecho, 'video-ref-num')
+  );
+
+  return texto.replace(/\u0000REF(\d+)\u0000/g, (_, idx) => placeholders[Number(idx)] || '');
+}
+
 async function ativarBloqueioTela() {
   try {
     if ('wakeLock' in navigator) {
@@ -60,76 +119,71 @@ function carregarYouTubeAPI() {
     tag.async = true;
     document.head.appendChild(tag);
   }
-
   return youtubeApiPromise;
 }
 
 export function initPlayer() {
-  carregarYouTubeAPI().catch(error => {
+  carregarYouTubeAPI().catch((error) => {
     console.error('Erro ao carregar a API do YouTube:', error);
   });
 }
 
-window.onYouTubeIframeAPIReady = function () {
-  // Callback global do iframe API
-};
-
 export function renderizarLista(videos) {
-    const playlistEl = document.getElementById('playlist');
-    if (!playlistEl) return;
-    playlistEl.innerHTML = '';
-    
-    videos.forEach((video, index) => {
-        const videold = video.youtubeld || video.youtubeId;
-        const card = document.createElement('div');
-        card.className = 'video-card-item';
-        card.setAttribute('tabindex', '0');
-        card.setAttribute('data-index', index);
-        
-        const thumbUrl = `https://img.youtube.com/vi/${videold}/hqdefault.jpg`;
-        card.innerHTML = `
-            <div class="video-thumbnail-wrapper">
-                <img src="${thumbUrl}" alt="${video.title}" onerror="this.src='https://img.youtube.com/vi/${videold}/default.jpg'">
-            </div>
-            <div class="video-card-title">${video.title}</div>
-        `;
-        
-        card.addEventListener('click', (e) => {
-            e.preventDefault();
-            state.kbPlaylistIndex = index;
-            pararModoAleatorio();
-            
-            // Descobre o índice real na lista original para tocar o vídeo certo
-            const indexOriginal = listaVideos.findIndex(v => (v.youtubeld || v.youtubeId) === videold);
-            if (indexOriginal !== -1) {
-                tocarVideo(indexOriginal);
-            } else {
-                tocarVideo(index);
-            }
-        });
-        
-        playlistEl.appendChild(card);
+  const playlistEl = document.getElementById('playlist');
+  if (!playlistEl) return;
+  playlistEl.innerHTML = '';
+
+  videos.forEach((video, index) => {
+    const videoId = video.youtubeId || video.youtubeld;
+    const card = document.createElement('div');
+    card.className = 'video-card-item';
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('data-index', index);
+
+    const thumbUrl = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+    const tituloSeguro = escaparHtml(video.title);
+    const tituloFormatado = destacarReferenciasBiblicas(video.title);
+
+    card.innerHTML = `
+      <div class="video-thumbnail-wrapper">
+        <img src="${thumbUrl}" alt="${tituloSeguro}"
+             onerror="this.src='https://img.youtube.com/vi/${videoId}/default.jpg'">
+      </div>
+      <div class="video-card-title">${tituloFormatado}</div>
+    `;
+
+    card.addEventListener('click', (e) => {
+      e.preventDefault();
+      state.kbPlaylistIndex = index;
+      pararModoAleatorio();
+      const indexOriginal = listaVideos.findIndex((v) => (v.youtubeId || v.youtubeld) === videoId);
+      if (indexOriginal !== -1) {
+        tocarVideo(indexOriginal);
+      } else {
+        tocarVideo(index);
+      }
     });
+
+    playlistEl.appendChild(card);
+  });
 }
 
 export function carregarPlaylist() {
-    // Ordena rigorosamente a lista em ordem decrescente (mais recente primeiro) baseada no título (datas)
-    const listaOrdenada = [...listaVideos].sort((a, b) => b.title.localeCompare(a.title));
-    renderizarLista(listaOrdenada);
-    
-    if (listaOrdenada.length > 0) {
-        if (state.currentVideoIndex < 0) {
-            state.currentVideoIndex = 0;
-            state.kbPlaylistIndex = 0;
-        }
-        const playlistElement = document.getElementById('playlist');
-        if (playlistElement) {
-            playlistElement.setAttribute('tabindex', '0');
-            playlistElement.scrollTop = 0;
-            playlistElement.focus();
-            focarCartaoVideo(0);
-        }
+  const listaOrdenada = [...listaVideos].sort((a, b) => b.title.localeCompare(a.title));
+  renderizarLista(listaOrdenada);
+  if (listaOrdenada.length > 0) {
+    if (state.currentVideoIndex < 0) {
+      state.currentVideoIndex = 0;
+      state.kbPlaylistIndex = 0;
     }
+    const playlistElement = document.getElementById('playlist');
+    if (playlistElement) {
+      playlistElement.setAttribute('tabindex', '0');
+      playlistElement.scrollTop = 0;
+      playlistElement.focus();
+      focarCartaoVideo(0);
+    }
+  }
 }
 
 export function focarCartaoVideo(index) {
@@ -150,19 +204,17 @@ export function focarCartaoVideo(index) {
 export async function tocarVideo(index) {
   if (!listaVideos || listaVideos.length === 0) return;
   if (index < 0 || index >= listaVideos.length) return;
-  
   state.currentVideoIndex = index;
+
   const video = listaVideos[index];
   const videoId = video.youtubeId || video.youtubeld;
-  
   if (!videoId) {
     console.error('Vídeo sem ID do YouTube:', video);
     return;
   }
-  
-  // Ativa o bloqueio para evitar que o monitor/ecrã apague durante a reprodução
+
   ativarBloqueioTela();
-  
+
   let playerOverlay = document.getElementById('fullscreen-player-overlay');
   if (!playerOverlay) {
     playerOverlay = document.createElement('div');
@@ -195,10 +247,9 @@ export async function tocarVideo(index) {
           border-radius: 6px;
           cursor: pointer;
           z-index: 10000;
-          
         "
       >
-        ✕
+        X
       </button>
       <div style="position: relative; width: 100%; height: 100%;">
         <div id="youtube-player-div" style="width: 100%; height: 100%;"></div>
@@ -208,28 +259,26 @@ export async function tocarVideo(index) {
     document.getElementById('close-fullscreen-player').addEventListener('click', () => {
       fecharPlayerFullscreen();
     });
-  }  
+  }
 
   playerOverlay.style.display = 'flex';
-  
-  // Solicita tela cheia nativa do navegador imediatamente
+
   if (playerOverlay.requestFullscreen) {
-    playerOverlay.requestFullscreen().catch(err => console.log('Fullscreen recusado:', err));
+    playerOverlay.requestFullscreen().catch((err) => console.log('Fullscreen recusado:', err));
   }
-  
+
   try {
     await carregarYouTubeAPI();
   } catch (error) {
     console.error('Não foi possível carregar a API do YouTube:', error);
     alert('Não foi possível carregar o player do YouTube.');
     return;
-  } 
+  }
 
   const playerContainer = document.getElementById('youtube-player-div');
   if (!playerContainer) return;
 
   if (ytPlayerInstance && typeof ytPlayerInstance.loadVideoById === 'function') {
-    // Carrega o vídeo explicitamente solicitando a melhor qualidade disponível ('highres')
     ytPlayerInstance.loadVideoById({
       videoId: videoId,
       suggestedQuality: 'highres'
@@ -255,7 +304,10 @@ export async function tocarVideo(index) {
         event.target.playVideo();
       },
       onStateChange: (event) => {
-        if (event.data === window.YT.PlayerState.BUFFERING || event.data === window.YT.PlayerState.PLAYING) {
+        if (
+          event.data === window.YT.PlayerState.BUFFERING ||
+          event.data === window.YT.PlayerState.PLAYING
+        ) {
           if (typeof event.target.setPlaybackQuality === 'function') {
             event.target.setPlaybackQuality('highres');
           }
@@ -283,21 +335,19 @@ export function fecharPlayerFullscreen() {
   if (typeof state !== 'undefined') {
     state.modoAleatorioAtivo = false;
   }
-
-  // Liberta o bloqueio da tela para o monitor voltar a gerir o consumo de energia normalmente
   libertarBloqueioTela();
 
   const playerOverlay = document.getElementById('fullscreen-player-overlay');
   if (playerOverlay) {
     playerOverlay.style.display = 'none';
   }
-  
+
   if (ytPlayerInstance && typeof ytPlayerInstance.stopVideo === 'function') {
     ytPlayerInstance.stopVideo();
   }
-  
+
   if (document.fullscreenElement && document.exitFullscreen) {
-    document.exitFullscreen().catch(err => console.log(err));
+    document.exitFullscreen().catch((err) => console.log(err));
   }
 
   const playlistElement = document.getElementById('playlist');
@@ -311,12 +361,12 @@ export function fecharPlayerFullscreen() {
 
 export function iniciarVideosAleatoriosContinuos() {
   if (!listaVideos || listaVideos.length === 0) return;
-  
+
   modoAleatorioContinuoAtivo = true;
   if (typeof state !== 'undefined') {
     state.modoAleatorioAtivo = true;
   }
-  
+
   const randomIndex = Math.floor(Math.random() * listaVideos.length);
   tocarVideo(randomIndex);
 }
@@ -324,7 +374,7 @@ export function iniciarVideosAleatoriosContinuos() {
 export function verificarFimDeVideoNoModoContinuo() {
   if (!modoAleatorioContinuoAtivo) return;
   if (!listaVideos || listaVideos.length === 0) return;
-  
+
   const proximoAleatorio = Math.floor(Math.random() * listaVideos.length);
   setTimeout(() => {
     if (modoAleatorioContinuoAtivo) {
@@ -340,62 +390,56 @@ export function pararModoAleatorio() {
   }
 }
 
-/*
-=========
-FILTRA OS VÍDEOS
-============ */
 export function filtrarVideos() {
-    const searchInput = document.getElementById('search-input');
-    if (!searchInput) return;
-    const termoBruto = searchInput.value;
-    const termos = termoBruto
-        ? termoBruto
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, "")
-            .toLowerCase()
-            .split(/\s+/)
-        : [];
+  const searchInput = document.getElementById('search-input');
+  if (!searchInput) return;
 
-    // Ordena rigorosamente a lista original em ordem decrescente pelo título antes de filtrar
-    const listaOrdenada = [...listaVideos].sort((a, b) => b.title.localeCompare(a.title));
+  const termoBruto = searchInput.value;
+  const termos = termoBruto
+    ? termoBruto
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .split(/\s+/)
+    : [];
 
-    const listaFiltrada = listaOrdenada.filter(video => {
-        const tituloEl = video.title;
-        if (!tituloEl) return false;
-        
-        const titulo = tituloEl
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, "")
-            .toLowerCase();
+  const listaOrdenada = [...listaVideos].sort((a, b) => b.title.localeCompare(a.title));
+  const listaFiltrada = listaOrdenada.filter((video) => {
+    const tituloEl = video.title;
+    if (!tituloEl) return false;
 
-        const atendeTodos = termos.every((t, index) => {
-            if (/^\d{1,2}$/.test(t)) {
-                const termoAnterior = index > 0 ? termos[index - 1] : null;
-                if (termoAnterior && /^\d{4}$/.test(termoAnterior)) {
-                    const regexAnoMes = new RegExp(`\\b${termoAnterior}\\s+0?${parseInt(t, 10)}\\b`);
-                    return regexAnoMes.test(titulo);
-                }
-                if (index === termos.length - 1 && termos.length >= 3) {
-                    const regex = new RegExp(`\\b${t}\\b(?!\\s*\\d{2})`);
-                    return regex.test(titulo);
-                }
-                const regex = new RegExp(`\\b${t}\\b`);
-                return regex.test(titulo);
-            }
-            if (/^\d{4}$/.test(t)) {
-                if (index === termos.length - 1 && termos.length >= 3) {
-                    const regex = new RegExp(`\\b${t}\\b(?!\\s*\\d{2})`);
-                    return regex.test(titulo);
-                }
-                const regex = new RegExp(`\\b${t}\\b`);
-                return regex.test(titulo);
-            }
-            return titulo.includes(t);
-        });
+    const titulo = tituloEl
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
 
-        return atendeTodos || termos.length === 0;
+    const atendeTodos = termos.every((t, index) => {
+      if (/^\d{1,2}$/.test(t)) {
+        const termoAnterior = index > 0 ? termos[index - 1] : null;
+        if (termoAnterior && /^\d{4}$/.test(termoAnterior)) {
+          const regexAnoMes = new RegExp(`\\b${termoAnterior}\\s+0?${parseInt(t, 10)}\\b`);
+          return regexAnoMes.test(titulo);
+        }
+        if (index === termos.length - 1 && termos.length >= 3) {
+          const regex = new RegExp(`\\b${t}\\b(?!\\s*\\d{2})`);
+          return regex.test(titulo);
+        }
+        const regex = new RegExp(`\\b${t}\\b`);
+        return regex.test(titulo);
+      }
+      if (/^\d{4}$/.test(t)) {
+        if (index === termos.length - 1 && termos.length >= 3) {
+          const regex = new RegExp(`\\b${t}\\b(?!\\s*\\d{2})`);
+          return regex.test(titulo);
+        }
+        const regex = new RegExp(`\\b${t}\\b`);
+        return regex.test(titulo);
+      }
+      return titulo.includes(t);
     });
 
-    // Renderiza a lista filtrada mantendo a ordem decrescente
-    renderizarLista(listaFiltrada);
+    return atendeTodos || termos.length === 0;
+  });
+
+  renderizarLista(listaFiltrada);
 }
