@@ -1,341 +1,313 @@
 /* ==========================================================================
-   ESTILOS DO MÓDULO HINÁRIO (ESCOPADO AO #hinos-container)
-   ========================================================================== */
-
+ESTILOS DO MÓDULO HINÁRIO (ESCOPADO AO #hinos-container)
+========================================================================== */
 #hinos-container {
-  --escala-hino: 1;
-  display: none;
-  width: 98vw;
-  max-width: 1700px;
-  height: 95vh;
-  background: var(--ccb-dark-blue);
-  border-radius: 10px;
-  border: 2px solid var(--ccb-gold);
-  overflow: hidden;
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7);
-  margin: auto;
-  flex-direction: column;
-  position: relative;
-  color: var(--ccb-white);
+--escala-hino: 1;
+display: none;
+width: 98vw;
+max-width: 1700px;
+height: 95vh;
+background: var(--ccb-dark-blue);
+border-radius: 10px;
+border: 2px solid var(--ccb-gold);
+overflow: hidden;
+box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7);
+margin: auto;
+flex-direction: column;
+position: relative;
+color: var(--ccb-white);
 }
-
 #hinos-container .hinos-tela {
-  display: none;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
+display: none;
+flex-direction: column;
+width: 100%;
+height: 100%;
+min-height: 0;
 }
-
 #hinos-container .hinos-tela.ativa {
-  display: flex;
+display: flex;
 }
-
 /* Cabeçalho e barras de busca múltiplas */
 #hinos-container .hinos-controles {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+display: flex;
+align-items: center;
+gap: 8px;
+flex-wrap: wrap;
 }
-
 #hinos-container .hinos-busca-item {
-  display: inline-flex;
-  align-items: center;
-  background: var(--ccb-blue);
-  border: 1px solid var(--ccb-gold);
-  border-radius: 6px;
-  overflow: hidden;
+display: inline-flex;
+align-items: center;
+background: var(--ccb-blue);
+border: 1px solid var(--ccb-gold);
+border-radius: 6px;
+overflow: hidden;
 }
-
 #hinos-container .hinos-busca-rotulo {
-  background: var(--ccb-blue);
-  color: var(--ccb-gold);
-  font-size: 0.82rem;
-  font-weight: bold;
-  padding: 0.45rem 0.65rem;
-  border-right: 1px solid var(--ccb-gold);
-  white-space: nowrap;
-  user-select: none;
+background: var(--ccb-blue);
+color: var(--ccb-gold);
+font-size: 0.82rem;
+font-weight: bold;
+padding: 0.45rem 0.65rem;
+border-right: 1px solid var(--ccb-gold);
+white-space: nowrap;
+user-select: none;
 }
-
 #hinos-container .hinos-busca-campo {
-  padding: 0.42rem 0.7rem;
-  border: none;
-  background: #fff;
-  color: var(--ccb-dark-blue);
-  font-size: 0.9rem;
-  min-width: 260px;
-  outline: none;
-  transition: box-shadow 0.2s ease;
+padding: 0.42rem 0.7rem;
+border: none;
+background: #fff;
+color: var(--ccb-dark-blue);
+font-size: 0.9rem;
+min-width: 260px;
+outline: none;
+transition: box-shadow 0.2s ease;
 }
-
 #hinos-container .hinos-busca-campo-frase {
-  min-width: 400px;
+min-width: 400px;
 }
-
 #hinos-container .hinos-busca-item:focus-within {
-  box-shadow: 0 0 10px var(--ccb-gold);
+box-shadow: 0 0 10px var(--ccb-gold);
 }
-
 /* Área principal rolável */
 #hinos-container .hinos-main-content {
-  flex: 1;
-  padding: 16px 20px;
-  overflow-y: auto;
-  min-height: 0;
+flex: 1;
+padding: 16px 20px;
+overflow-y: auto;
+min-height: 0;
 }
-
 #hinos-container .hinos-status {
-  text-align: center;
-  padding: 32px 16px;
-  color: var(--ccb-gray);
+text-align: center;
+padding: 32px 16px;
+color: var(--ccb-gray);
 }
-
 #hinos-container .hinos-grupo-titulo {
-  color: var(--ccb-gold);
-  font-size: 1.08rem;
-  font-weight: 700;
-  margin: 0 auto 10px auto;
-  padding-bottom: 4px;
-  border-bottom: 1px solid rgba(197, 160, 89, 0.35);
-  max-width: 1400px;
+color: var(--ccb-gold);
+font-size: 1.08rem;
+font-weight: 700;
+margin: 0 auto 10px auto;
+padding-bottom: 4px;
+border-bottom: 1px solid rgba(197, 160, 89, 0.35);
+max-width: 1400px;
 }
-
 #hinos-container .hinos-grupo-titulo:not(:first-child) {
-  margin-top: 22px;
+margin-top: 22px;
 }
-
 /* Grade de cartões de Hinos e Coros */
 #hinos-container .hinos-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 10px;
-  max-width: 1400px;
-  margin: 0 auto;
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+gap: 10px;
+max-width: 1400px;
+margin: 0 auto;
 }
-
 #hinos-container .hino-card-btn {
-  background: var(--ccb-blue);
-  color: var(--ccb-white);
-  border: 1px solid rgba(197, 160, 89, 0.45);
-  border-top: 4px solid var(--ccb-gold);
-  border-radius: 6px;
-  padding: 10px 12px;
-  cursor: pointer;
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  transition: all 0.2s ease;
+background: var(--ccb-blue);
+color: var(--ccb-white);
+border: 1px solid rgba(197, 160, 89, 0.45);
+border-top: 4px solid var(--ccb-gold);
+border-radius: 6px;
+padding: 10px 12px;
+cursor: pointer;
+text-align: left;
+display: flex;
+flex-direction: column;
+gap: 4px;
+transition: all 0.2s ease;
 }
-
 #hinos-container .hino-card-btn:hover,
 #hinos-container .hino-card-btn:focus {
-  background: var(--ccb-gold);
-  color: var(--ccb-dark-blue);
-  transform: translateY(-2px);
-  outline: 2px solid var(--ccb-white);
+background: var(--ccb-gold);
+color: var(--ccb-dark-blue);
+transform: translateY(-2px);
+outline: 2px solid var(--ccb-white);
 }
-
 #hinos-container .hino-card-num {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--ccb-gold);
+font-size: 0.82rem;
+font-weight: 700;
+color: var(--ccb-gold);
 }
-
 #hinos-container .hino-card-btn:hover .hino-card-num,
 #hinos-container .hino-card-btn:focus .hino-card-num {
-  color: var(--ccb-dark-blue);
+color: var(--ccb-dark-blue);
 }
-
 #hinos-container .hino-card-titulo {
-  font-size: 0.96rem;
-  font-weight: 600;
-  line-height: 1.25;
+font-size: 0.96rem;
+font-weight: 600;
+line-height: 1.25;
 }
-
 /* Resultados da busca por frase */
 #hinos-container .hinos-frases-lista {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-width: 1400px;
-  margin: 0 auto;
+display: flex;
+flex-direction: column;
+gap: 10px;
+max-width: 1400px;
+margin: 0 auto;
 }
-
 #hinos-container .hino-frase-card {
-  background: var(--ccb-blue);
-  color: var(--ccb-white);
-  border: 1px solid rgba(197, 160, 89, 0.45);
-  border-left: 4px solid var(--ccb-gold);
-  border-radius: 6px;
-  padding: 11px 14px;
-  cursor: pointer;
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  transition: all 0.2s ease;
+background: var(--ccb-blue);
+color: var(--ccb-white);
+border: 1px solid rgba(197, 160, 89, 0.45);
+border-left: 4px solid var(--ccb-gold);
+border-radius: 6px;
+padding: 11px 14px;
+cursor: pointer;
+text-align: left;
+display: flex;
+flex-direction: column;
+gap: 5px;
+transition: all 0.2s ease;
 }
-
 #hinos-container .hino-frase-card:hover,
 #hinos-container .hino-frase-card:focus {
-  background: rgba(197, 160, 89, 0.18);
-  border-color: var(--ccb-gold);
-  transform: translateY(-1px);
-  outline: 2px solid var(--ccb-white);
+background: rgba(197, 160, 89, 0.18);
+border-color: var(--ccb-gold);
+transform: translateY(-1px);
+outline: 2px solid var(--ccb-white);
 }
-
 #hinos-container .hino-frase-verso {
-  font-size: 1.02rem;
-  line-height: 1.45;
-  color: var(--ccb-white);
+font-size: 1.02rem;
+line-height: 1.45;
+color: var(--ccb-white);
 }
-
 #hinos-container .hino-frase-ref {
-  font-size: 0.84rem;
-  font-weight: 700;
-  color: var(--ccb-gold);
+font-size: 0.84rem;
+font-weight: 700;
+color: var(--ccb-gold);
 }
-
 /* Navegação anterior/próximo e controles de fonte */
 #hinos-container .hinos-nav-item,
 #hinos-container .hinos-fonte-controles {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(6, 23, 46, 0.55);
-  padding: 3px 6px;
-  border-radius: 6px;
-  border: 1px solid rgba(197, 160, 89, 0.5);
+display: inline-flex;
+align-items: center;
+gap: 6px;
+background: rgba(6, 23, 46, 0.55);
+padding: 3px 6px;
+border-radius: 6px;
+border: 1px solid rgba(197, 160, 89, 0.5);
 }
-
 #hinos-container .btn-hino-nav,
 #hinos-container .btn-fonte {
-  background: var(--ccb-blue);
-  color: var(--ccb-gold);
-  border: 1px solid var(--ccb-gold);
-  border-radius: 4px;
-  padding: 4px 9px;
-  font-weight: bold;
-  cursor: pointer;
+background: var(--ccb-blue);
+color: var(--ccb-gold);
+border: 1px solid var(--ccb-gold);
+border-radius: 4px;
+padding: 4px 9px;
+font-weight: bold;
+cursor: pointer;
 }
-
 #hinos-container .btn-hino-nav:disabled,
 #hinos-container .btn-fonte:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
+opacity: 0.35;
+cursor: not-allowed;
 }
-
 #hinos-container .hinos-num-badge,
 #hinos-container .hinos-fonte-badge {
-  font-size: 0.82rem;
-  font-weight: bold;
-  min-width: 56px;
-  text-align: center;
+font-size: 0.82rem;
+font-weight: bold;
+min-width: 56px;
+text-align: center;
 }
-
 /* Tela de leitura completa */
 #hinos-container .hino-leitura-card {
-  max-width: 900px;
-  margin: 0 auto;
-  font-size: calc(1.12rem * var(--escala-hino, 1));
+max-width: 900px;
+margin: 0 auto;
+font-size: calc(1.12rem * var(--escala-hino, 1));
 }
-
 #hinos-container .hino-cabecalho-leitura {
-  border-bottom: 1px solid rgba(197, 160, 89, 0.35);
-  padding-bottom: 12px;
-  margin-bottom: 18px;
+border-bottom: 1px solid rgba(197, 160, 89, 0.35);
+padding-bottom: 12px;
+margin-bottom: 18px;
 }
-
 #hinos-container .hino-numero-destaque {
-  color: var(--ccb-gold);
-  font-weight: 700;
-  font-size: 0.9em;
+color: var(--ccb-gold);
+font-weight: 700;
+font-size: 0.9em;
 }
-
 #hinos-container .hino-cabecalho-leitura h2 {
-  color: var(--ccb-white);
-  font-size: 1.4em;
-  margin-top: 2px;
+color: var(--ccb-white);
+font-size: 1.4em;
+margin-top: 2px;
 }
-
 #hinos-container .hino-estrofe {
-  display: flex;
-  gap: 10px;
-  margin-bottom: calc(16px * var(--escala-hino, 1));
-  line-height: 1.7;
+display: flex;
+gap: 10px;
+margin-bottom: calc(16px * var(--escala-hino, 1));
+line-height: 1.7;
 }
-
 #hinos-container .hino-estrofe-num {
-  color: var(--ccb-gold);
-  font-weight: 700;
-  min-width: 22px;
+color: var(--ccb-gold);
+font-weight: 700;
+min-width: 22px;
 }
-
 #hinos-container .hino-coro {
-  border-left: 4px solid var(--ccb-gold);
-  background: rgba(11, 37, 69, 0.65);
-  padding: 12px 16px;
-  border-radius: 0 6px 6px 0;
-  margin: calc(18px * var(--escala-hino, 1)) 0;
-  line-height: 1.7;
+border-left: 4px solid var(--ccb-gold);
+background: rgba(11, 37, 69, 0.65);
+padding: 12px 16px;
+border-radius: 0 6px 6px 0;
+margin: calc(18px * var(--escala-hino, 1)) 0;
+line-height: 1.7;
 }
-
 #hinos-container .hino-coro-rotulo {
-  color: var(--ccb-gold);
-  font-weight: 700;
-  font-size: 0.9em;
-  margin-bottom: 4px;
-  text-transform: uppercase;
+color: var(--ccb-gold);
+font-weight: 700;
+font-size: 0.9em;
+margin-bottom: 4px;
+text-transform: uppercase;
 }
-
 #hinos-container mark.hino-destaque {
-  background: var(--ccb-gold);
-  color: var(--ccb-dark-blue);
-  padding: 0 3px;
-  border-radius: 3px;
-  font-weight: 700;
+background: var(--ccb-gold);
+color: var(--ccb-dark-blue);
+padding: 0 3px;
+border-radius: 3px;
+font-weight: 700;
 }
-
 /* Adaptação para celulares */
 @media (max-width: 767px) {
-  #hinos-container {
-    width: 100vw;
-    height: 100vh;
-    max-width: 100%;
-    border-radius: 0;
-    border: none;
-  }
+#hinos-container {
+width: 100vw;
+height: 100vh;
+max-width: 100%;
+border-radius: 0;
+border: none;
+}
+#hinos-container .hinos-controles {
+width: 100%;
+gap: 10px;
+}
+#hinos-container .hinos-busca-item {
+width: 100%;
+min-height: 48px;
+border-radius: 8px;
+}
+#hinos-container .hinos-busca-rotulo {
+font-size: 0.95rem;
+padding: 0.65rem 0.85rem;
+}
+#hinos-container .hinos-busca-campo,
+#hinos-container .hinos-busca-campo-frase {
+flex: 1;
+width: auto;
+min-width: 0;
+padding: 0.68rem 0.85rem;
+font-size: 1rem;
+line-height: 1.3;
+}
+#hinos-container .hinos-grid {
+grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+}
 
-  #hinos-container .hinos-controles {
-    width: 100%;
-    gap: 10px;
-  }
-
-  #hinos-container .hinos-busca-item {
-    width: 100%;
-    min-height: 48px;
-    border-radius: 8px;
-  }
-
-  #hinos-container .hinos-busca-rotulo {
-    font-size: 0.95rem;
-    padding: 0.65rem 0.85rem;
-  }
-
-  #hinos-container .hinos-busca-campo,
-  #hinos-container .hinos-busca-campo-frase {
-    flex: 1;
-    width: auto;
-    min-width: 0;
-    padding: 0.68rem 0.85rem;
-    font-size: 1rem;
-    line-height: 1.3;
-  }
-
-  #hinos-container .hinos-grid {
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  }
+/* Destaque dos controles do Hinario: igual aos botoes da Biblia */
+#hinos-container .btn-hino-nav:hover:not(:disabled),
+#hinos-container .btn-hino-nav:focus:not(:disabled),
+#hinos-container .btn-hino-nav:focus-visible:not(:disabled),
+#hinos-container .btn-hino-nav.kb-focus:not(:disabled),
+#hinos-container .btn-fonte:hover:not(:disabled),
+#hinos-container .btn-fonte:focus:not(:disabled),
+#hinos-container .btn-fonte:focus-visible:not(:disabled),
+#hinos-container .btn-fonte.kb-focus:not(:disabled) {
+  background: var(--ccb-gold);
+  color: var(--ccb-dark-blue);
+  border-color: var(--ccb-gold);
+  outline: 2px solid var(--ccb-white);
 }
