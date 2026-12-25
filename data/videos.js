@@ -200,7 +200,7 @@ export const listaVideos = [
   { title: "2024 01 10 Palavra (Vídeo) qua 15 00h FILIPENSES 4 IrHélioBiancoBaptista Dracena-SP-Centro & SP-Brás", youtubeId: "cFAzhZADTf4" },
   { title: "2024 01 03 Palavra (Vídeo) qua 15 00h PROVÉRBIOS 25 IrLuizCarlosEuclydes SãoPaulo-SP Brás", youtubeId: "WgvRCDiST4k" },
   { title: "2023 12 27 Palavra (Vídeo) qua 15 00h JOÃO 13 IrVladimirLuizPereiraCampanhola Pindamonhangaba-SP AltoDoCardoso", youtubeId: "vxJrhwvL8ps" },
-  { title: "2023 12 20 Palavra (Vídeo) qua 15 00h PROVÉRBIOS 17 IrLuizCarlosEuclydes SãoPaulo-SP Brás", youtubeId: "50yKzHLx22M" },
+  { title: "2023 12 20 Palavra (Vídeo) qua 15 00h PROVÉRBIOS 27 IrLuizCarlosEuclydes SãoPaulo-SP Brás", youtubeId: "50yKzHLx22M" },
   { title: "2023 12 13 Palavra (Vídeo) qua 15 00h EFÉSIOS 1 IrLuizCarlosEuclydes SãoPaulo-SP Brás", youtubeId: "qScYcEUn2Aw" },
   { title: "2023 12 06 Palavra (Vídeo) qua 15 00h ROMANOS 7 IrLuizCarlosEuclydes SãoPaulo-SP Brás", youtubeId: "wGLGYwqmvf4" },
   { title: "2023 11 29 Palavra (Vídeo) qua 15 00h I CORÍNTIOS 13 IrLuizCarlosEuclydes SãoPaulo-SP Brás", youtubeId: "6tXubHVTFTk" },
