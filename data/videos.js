@@ -65,7 +65,7 @@ export const listaVideos = [
   { title: "2026 03 22 Palavra (Vídeo) dom 10 00h HEBREUS 3 IrLuizCarlosEuclydes SãoPaulo-SP Brás", youtubeId: "tnccPlupVbM" },
   { title: "2026 03 18 Palavra (Vídeo) qua 15 00h MARCOS 11 IrLuizCarlosEuclydes SãoPaulo-SP Brás", youtubeId: "yaTiEJZKQAc" },
   { title: "2026 03 15 Palavra (Vídeo) dom 10 00h MATEUS 7 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa & Brás", youtubeId: "H8lT_XSdERw" },
-  { title: "2026 03 11 Palavra (Vídeo) qua 15 00h JOÃO 17 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa & Brás", youtubeId: "9sP-aarbi6w" },
+  { title: "2026 03 11 Palavra (Vídeo) qua 15 00h JOÃO 17 IrLuizCarlosEuclydes SãoPaulo-SP Brás", youtubeId: "9sP-aarbi6w" },
   { title: "2026 03 08 Palavra (Vídeo) dom 10 00h II PEDRO 1 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa & Brás", youtubeId: "WHPQtf8zioQ" },
   { title: "2026 02 25 Palavra (Vídeo) qua 15 00h LUCAS 14_15 IrLuizCarlosEuclydes SãoPaulo-SP Brás", youtubeId: "fVer2Z_hKQo" },
   { title: "2026 02 22 Palavra (Vídeo) dom 10 00h I PEDRO 1 IrNilsonMarques SãoPaulo-SP Pinheiros", youtubeId: "yPGb9Kxczjs" },
