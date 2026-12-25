@@ -66,33 +66,23 @@ console.error('Erro ao carregar a API do YouTube:', error);
 window.onYouTubeIframeAPIReady = function () {
 // Callback global do iframe API
 };
-// Extrai somente os dados de exibicao. O cadastro original permanece intacto.
+// Resumo visual sem modificar o cadastro de videos.
 export function resumirTituloVideo(titulo) {
-  const texto = String(titulo || "").trim();
+  const texto = String(titulo || '').trim();
   const data = texto.match(/^(\d{4})\s+(\d{1,2})\s+(\d{1,2})\b/);
-  const dataFormatada = data
-    ? `${data[3].padStart(2, "0")}/${data[2].padStart(2, "0")}/${data[1]}`
-    : "";
-
-  // Os titulos usam dia da semana e horario antes da referencia biblica.
+  const dataFormatada = data ? `${data[3].padStart(2,'0')}/${data[2].padStart(2,'0')}/${data[1]}` : '';
   const trecho = texto.match(/\b(?:dom|seg|ter|qua|qui|sex|sab|sáb)\s+\d{1,2}(?:\s*\d{2})?h?(?:\d{2})?\s+(.+)$/i);
-  let referencia = trecho ? trecho[1] : "";
-  // O nome do pregador normalmente comeca por Ir seguido do nome sem espacos.
+  let referencia = trecho ? trecho[1] : '';
   referencia = referencia.split(/\s+Ir(?=[A-ZÀ-Ý])/)[0].trim();
-  // Convencao do cadastro: sublinhado separa capitulo e versiculo.
-  referencia = referencia.replace(/(\d)_(\d)/g, "$1:$2");
-
-  return {
-    resumo: [dataFormatada, referencia].filter(Boolean).join(" - ") || texto,
-    completo: texto
-  };
+  referencia = referencia.replace(/(\d)_(\d)/g, '$1:$2');
+  return { resumo: [dataFormatada, referencia].filter(Boolean).join(' - ') || texto, completo: texto };
 }
 
 export function renderizarLista(videos) {
   const playlistEl = document.getElementById('playlist');
   if (!playlistEl) return;
   playlistEl.innerHTML = '';
-
+  let cartaoSelecionadoPorToque = null;
   videos.forEach((video, index) => {
     const videoId = video.youtubeId || video.youtubeld || video.youtube_id;
     const { resumo, completo } = resumirTituloVideo(video.title);
@@ -101,7 +91,6 @@ export function renderizarLista(videos) {
     card.tabIndex = 0;
     card.dataset.index = String(index);
     card.setAttribute('aria-label', completo);
-
     const thumb = document.createElement('div');
     thumb.className = 'video-thumbnail-wrapper';
     const img = document.createElement('img');
@@ -114,7 +103,6 @@ export function renderizarLista(videos) {
       }
     });
     thumb.appendChild(img);
-
     const titulo = document.createElement('div');
     titulo.className = 'video-card-title';
     const curto = document.createElement('span');
@@ -126,14 +114,25 @@ export function renderizarLista(videos) {
     titulo.append(curto, inteiro);
     card.append(thumb, titulo);
 
-    card.addEventListener('click', (e) => {
+    let toquePendente = false;
+    card.addEventListener('pointerdown', e => { toquePendente = e.pointerType === 'touch'; });
+    card.addEventListener('touchstart', () => { toquePendente = true; }, { passive: true });
+    card.addEventListener('click', e => {
       e.preventDefault();
+      if (toquePendente) {
+        toquePendente = false;
+        if (cartaoSelecionadoPorToque !== card) {
+          cartaoSelecionadoPorToque?.classList.remove('touch-selected');
+          cartaoSelecionadoPorToque = card;
+          card.classList.add('touch-selected');
+          return;
+        }
+      }
       state.kbPlaylistIndex = index;
       pararModoAleatorio();
       const indexOriginal = listaVideos.findIndex(v =>
         (v.youtubeId || v.youtubeld || v.youtube_id) === videoId);
-      if (indexOriginal !== -1) tocarVideo(indexOriginal);
-      else tocarVideo(index);
+      tocarVideo(indexOriginal !== -1 ? indexOriginal : index);
     });
     playlistEl.appendChild(card);
   });
@@ -402,14 +401,13 @@ return atendeTodos || termos.length === 0;
 renderizarLista(listaFiltrada);
 }
 
-// Quando Esc sai da tela cheia nativa, feche tambem o player e volte a grade.
+// Esc nativo encerra o fullscreen sem necessariamente gerar keydown.
 document.addEventListener('fullscreenchange', () => {
   if (!document.fullscreenElement && fullscreenDoPlayerAtivo && fullscreenNativoDoPlayer) {
     fecharPlayerFullscreen();
   }
 });
-// Alternativa quando o navegador entrega Esc diretamente ao documento.
-document.addEventListener('keydown', (event) => {
+document.addEventListener('keydown', event => {
   if (event.key !== 'Escape' || !fullscreenDoPlayerAtivo) return;
   event.preventDefault();
   event.stopImmediatePropagation();
