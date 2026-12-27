@@ -122,7 +122,10 @@ export function renderizarLista(videos) {
       if (toquePendente) {
         toquePendente = false;
         if (cartaoSelecionadoPorToque !== card) {
-          cartaoSelecionadoPorToque?.classList.remove('touch-selected');
+          if (cartaoSelecionadoPorToque && cartaoSelecionadoPorToque !== card) {
+            cartaoSelecionadoPorToque.classList.remove('touch-selected');
+            cartaoSelecionadoPorToque.blur();
+          }
           cartaoSelecionadoPorToque = card;
           card.classList.add('touch-selected');
           return;
@@ -152,7 +155,15 @@ if (playlistElement) {
 playlistElement.setAttribute('tabindex', '0');
 playlistElement.scrollTop = 0;
 playlistElement.focus();
-focarCartaoVideo(0);
+// Em telas de toque, a grade inicia sem cartao selecionado.
+// O menu.js tambem foca a grade, mas nao seleciona um cartao.
+if (window.matchMedia('(hover: none) and (pointer: coarse)').matches) {
+  document.querySelectorAll('#playlist .video-card-item').forEach(card => {
+    card.classList.remove('kb-focus', 'touch-selected');
+  });
+} else {
+  focarCartaoVideo(0);
+}
 }
 }
 }
@@ -314,11 +325,19 @@ document.exitFullscreen().catch(err => console.log(err));
 const playlistElement = document.getElementById('playlist');
 if (playlistElement) {
 playlistElement.focus();
-if (typeof state.kbPlaylistIndex === 'number') {
-focarCartaoVideo(state.kbPlaylistIndex);
-const cards = playlistElement.querySelectorAll(".video-card-item");
-const alvo = cards[state.kbPlaylistIndex];
-if (alvo) alvo.focus({ preventScroll: true });
+if (window.matchMedia('(hover: none) and (pointer: coarse)').matches) {
+  playlistElement.querySelectorAll('.video-card-item').forEach(card => {
+    card.classList.remove('kb-focus', 'touch-selected');
+  });
+  // Retira foco de um cartao tocado, evitando :focus persistente no CSS.
+  if (document.activeElement?.matches?.('#playlist .video-card-item')) {
+    document.activeElement.blur();
+  }
+} else if (typeof state.kbPlaylistIndex === 'number') {
+  focarCartaoVideo(state.kbPlaylistIndex);
+  const cards = playlistElement.querySelectorAll('.video-card-item');
+  const alvo = cards[state.kbPlaylistIndex];
+  if (alvo) alvo.focus({ preventScroll: true });
 }
 }
 }

@@ -885,3 +885,50 @@ outline: 2px solid var(--ccb-white);
 @media (hover: hover) and (pointer: fine) {
   .video-card-item:hover .video-card-full-title { display: block; }
 }
+
+/* Celular: realce apenas durante o toque, sem foco/hover persistente. */
+@media (hover: none) and (pointer: coarse) {
+  .btn-menu:not(:active):not(:disabled),
+  .admin-card button.btn-action:not(:active):not(:disabled),
+  .admin-card button[type="submit"]:not(:active):not(:disabled),
+  .login-card button[type="submit"]:not(:active):not(:disabled) {
+    background: var(--ccb-blue) !important;
+    color: var(--ccb-white) !important;
+    outline: none !important;
+  }
+  #menu-overlay .btn-config-flutuante:not(:active):not(:disabled),
+  #app-container .btn-back-menu:not(:active):not(:disabled),
+  #app-container .btn-random-tv:not(:active):not(:disabled) {
+    background: transparent !important;
+    color: var(--ccb-gold) !important;
+    outline: none !important;
+  }
+  .modal-overlay .btn-close:not(:active):not(:disabled),
+  .btn-toggle-password:not(:active):not(:disabled) {
+    background: transparent !important;
+    color: #888 !important;
+    outline: none !important;
+  }
+  .btn-menu:active:not(:disabled),
+  #menu-overlay .btn-config-flutuante:active:not(:disabled),
+  #app-container .btn-back-menu:active:not(:disabled),
+  #app-container .btn-random-tv:active:not(:disabled),
+  .admin-card button.btn-action:active:not(:disabled),
+  .admin-card button[type="submit"]:active:not(:disabled),
+  .modal-overlay .btn-close:active:not(:disabled),
+  .login-card button[type="submit"]:active:not(:disabled),
+  .btn-toggle-password:active:not(:disabled) {
+    background: var(--ccb-gold) !important;
+    color: var(--ccb-dark-blue) !important;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  #menu-overlay button.toque-breve:not(:disabled),
+  #app-container .btn-back-menu.toque-breve:not(:disabled),
+  #app-container .btn-random-tv.toque-breve:not(:disabled),
+  .admin-card button.toque-breve:not(:disabled) {
+    background: var(--ccb-gold) !important;
+    color: var(--ccb-dark-blue) !important;
+  }
+}

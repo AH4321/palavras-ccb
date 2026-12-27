@@ -311,3 +311,33 @@ grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   border-color: var(--ccb-gold);
   outline: 2px solid var(--ccb-white);
 }
+
+/* Celular: realce apenas durante o toque, sem foco/hover persistente. */
+@media (hover: none) and (pointer: coarse) {
+  #hinos-container .btn-hino-nav:not(:active):not(:disabled),
+  #hinos-container .btn-fonte:not(:active):not(:disabled),
+  #hinos-container .btn-back-menu:not(:active):not(:disabled),
+  #hinos-container .hino-card-btn:not(:active):not(:disabled),
+  #hinos-container .hino-frase-card:not(:active):not(:disabled) {
+    background: var(--ccb-blue) !important;
+    color: var(--ccb-gold) !important;
+    outline: none !important;
+  }
+  #hinos-container .btn-hino-nav:active:not(:disabled),
+  #hinos-container .btn-fonte:active:not(:disabled),
+  #hinos-container .btn-back-menu:active:not(:disabled),
+  #hinos-container .hino-card-btn:active:not(:disabled),
+  #hinos-container .hino-frase-card:active:not(:disabled) {
+    background: var(--ccb-gold) !important;
+    color: var(--ccb-dark-blue) !important;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  #hinos-container .btn-back-menu.toque-breve:not(:disabled),
+  #hinos-container .hino-card-btn.toque-breve:not(:disabled),
+  #hinos-container .hino-frase-card.toque-breve:not(:disabled) {
+    background: var(--ccb-gold) !important;
+    color: var(--ccb-dark-blue) !important;
+  }
+}

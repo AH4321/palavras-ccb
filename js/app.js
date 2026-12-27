@@ -186,3 +186,40 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
+
+// Destaque breve dos botoes no celular, sem interferir no controle USB.
+// O clique e adiado por 160 ms para o realce ser visivel antes da navegacao.
+const botoesComToquePendente = new WeakSet();
+const botoesLiberados = new WeakSet();
+const seletorToque = [
+  '#menu-overlay button', '#app-container .btn-back-menu',
+  '#app-container .btn-random-tv', '.admin-card button',
+  '#biblia-container .btn-back-menu', '#biblia-container .btn-lupa',
+  '#biblia-container .btn-livro-compacto', '#biblia-container .btn-capitulo-card',
+  '#biblia-container .btn-capitulo', '#biblia-container .btn-rodape-cap',
+  '#biblia-container .busca-ref-link',
+  '#hinos-container .btn-back-menu', '#hinos-container .hino-card-btn',
+  '#hinos-container .hino-frase-card'
+].join(', ');
+const ehCelularToque = () => window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+document.addEventListener('pointerdown', event => {
+  if (!ehCelularToque() || event.pointerType !== 'touch') return;
+  const botao = event.target.closest?.(seletorToque);
+  if (!botao || botao.disabled) return;
+  botoesComToquePendente.add(botao);
+  botao.classList.add('toque-breve');
+  setTimeout(() => botao.classList.remove('toque-breve'), 230);
+}, true);
+document.addEventListener('click', event => {
+  const botao = event.target.closest?.(seletorToque);
+  if (!botao || !botoesComToquePendente.has(botao)) return;
+  botoesComToquePendente.delete(botao);
+  if (botoesLiberados.has(botao)) { botoesLiberados.delete(botao); return; }
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  setTimeout(() => {
+    botoesLiberados.add(botao);
+    botao.click();
+    botoesLiberados.delete(botao);
+  }, 160);
+}, true);

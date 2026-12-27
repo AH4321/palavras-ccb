@@ -729,3 +729,45 @@
     line-height: 1.65;
   }
 }
+
+/* Celular: realce apenas durante o toque, sem foco/hover persistente. */
+@media (hover: none) and (pointer: coarse) {
+  #biblia-container .btn-cap:not(:active):not(:disabled),
+  #biblia-container .btn-fonte:not(:active):not(:disabled),
+  #biblia-container .btn-back-menu:not(:active):not(:disabled),
+  #biblia-container .btn-lupa:not(:active):not(:disabled),
+  #biblia-container .btn-livro-compacto:not(:active):not(:disabled),
+  #biblia-container .btn-capitulo:not(:active):not(:disabled),
+  #biblia-container .btn-capitulo-card:not(:active):not(:disabled),
+  #biblia-container .btn-rodape-cap:not(:active):not(:disabled),
+  #biblia-container .busca-ref-link:not(:active):not(:disabled) {
+    background: var(--ccb-blue) !important;
+    color: var(--ccb-gold) !important;
+    outline: none !important;
+  }
+  #biblia-container .btn-cap:active:not(:disabled),
+  #biblia-container .btn-fonte:active:not(:disabled),
+  #biblia-container .btn-back-menu:active:not(:disabled),
+  #biblia-container .btn-lupa:active:not(:disabled),
+  #biblia-container .btn-livro-compacto:active:not(:disabled),
+  #biblia-container .btn-capitulo:active:not(:disabled),
+  #biblia-container .btn-capitulo-card:active:not(:disabled),
+  #biblia-container .btn-rodape-cap:active:not(:disabled),
+  #biblia-container .busca-ref-link:active:not(:disabled) {
+    background: var(--ccb-gold) !important;
+    color: var(--ccb-dark-blue) !important;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  #biblia-container .btn-back-menu.toque-breve:not(:disabled),
+  #biblia-container .btn-lupa.toque-breve:not(:disabled),
+  #biblia-container .btn-livro-compacto.toque-breve:not(:disabled),
+  #biblia-container .btn-capitulo-card.toque-breve:not(:disabled),
+  #biblia-container .btn-capitulo.toque-breve:not(:disabled),
+  #biblia-container .btn-rodape-cap.toque-breve:not(:disabled),
+  #biblia-container .busca-ref-link.toque-breve:not(:disabled) {
+    background: var(--ccb-gold) !important;
+    color: var(--ccb-dark-blue) !important;
+  }
+}
