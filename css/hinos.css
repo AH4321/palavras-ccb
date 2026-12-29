@@ -316,9 +316,7 @@ grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
 @media (hover: none) and (pointer: coarse) {
   #hinos-container .btn-hino-nav:not(:active):not(:disabled),
   #hinos-container .btn-fonte:not(:active):not(:disabled),
-  #hinos-container .btn-back-menu:not(:active):not(:disabled),
-  #hinos-container .hino-card-btn:not(:active):not(:disabled),
-  #hinos-container .hino-frase-card:not(:active):not(:disabled) {
+  #hinos-container .btn-back-menu:not(:active):not(:disabled) {
     background: var(--ccb-blue) !important;
     color: var(--ccb-gold) !important;
     outline: none !important;
@@ -341,3 +339,4 @@ grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     color: var(--ccb-dark-blue) !important;
   }
 }
+

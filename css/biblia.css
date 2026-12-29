@@ -735,10 +735,7 @@
   #biblia-container .btn-cap:not(:active):not(:disabled),
   #biblia-container .btn-fonte:not(:active):not(:disabled),
   #biblia-container .btn-back-menu:not(:active):not(:disabled),
-  #biblia-container .btn-lupa:not(:active):not(:disabled),
-  #biblia-container .btn-livro-compacto:not(:active):not(:disabled),
-  #biblia-container .btn-capitulo:not(:active):not(:disabled),
-  #biblia-container .btn-capitulo-card:not(:active):not(:disabled),
+  #biblia-container .btn-lupa:not(:active):not(:disabled),  
   #biblia-container .btn-rodape-cap:not(:active):not(:disabled),
   #biblia-container .busca-ref-link:not(:active):not(:disabled) {
     background: var(--ccb-blue) !important;
@@ -771,3 +768,4 @@
     color: var(--ccb-dark-blue) !important;
   }
 }
+
