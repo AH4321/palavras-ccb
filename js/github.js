@@ -36,6 +36,15 @@ export async function salvarListaNoGitHub(
   novaSenhaUser = null,
   novaSenhaAdmin = null
 ) {
+
+  // BLOQUEIO TEMPORÁRIO PARA AMBIENTE DE TESTES (COMEÇO BLOQUEIO)
+  console.warn("MODO TESTE: gravação no GitHub bloqueada.");
+
+  throw new Error(
+    "Modo de testes ativo. Nenhuma alteração foi enviada ao GitHub."
+  );
+  //BLOQUEIO TEMPORÁRIO ATÉ AQUI. (FIM BLOQUEIO)
+
   if (!token) {
     throw new Error("Informe o Token do GitHub.");
   }

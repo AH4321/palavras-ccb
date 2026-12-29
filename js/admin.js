@@ -7,6 +7,8 @@ let itemSelecionadoIndex = -1;
 export function abrirGerenciadorVideos() {
   fecharModaisAdmin();
   document.getElementById("admin-form-overlay").style.display = "flex";
+  const busca = document.getElementById("admin-video-search");
+  if (busca) busca.value = "";
   renderizarListaAdmin();
   setTimeout(() => {
     document.getElementById("gh-token-videos").focus();
@@ -44,7 +46,38 @@ export function renderizarListaAdmin() {
   const listaOrdenada = listaVideos.map((vid, origIndex) => ({ vid, origIndex }))
                                    .sort((a, b) => b.vid.title.localeCompare(a.vid.title));
 
-  listaOrdenada.forEach(({ vid: video, origIndex: index }) => {
+  const campoBusca = document.getElementById("admin-video-search");
+  const normalizar = texto => String(texto || "").normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const termos = normalizar(campoBusca?.value).trim().split(/\s+/).filter(Boolean);
+  const resultados = listaOrdenada.filter(({ vid }) => {
+    const titulo = normalizar(vid.title);
+    // Os títulos começam por AAAA MM DD. Ano/mês/dia devem ser
+    // comparados com a data inicial, não com números no restante do título.
+    const data = titulo.match(/^(\d{4})\s+(\d{1,2})\s+(\d{1,2})(?=\s|$)/);
+    if (data && /^\d{4}$/.test(termos[0] || "")) {
+      if (data[1] !== termos[0]) return false;
+      let pos = 1;
+      if (/^\d{1,2}$/.test(termos[pos] || "")) {
+        if (Number(data[2]) !== Number(termos[pos])) return false;
+        pos++;
+        if (/^\d{1,2}$/.test(termos[pos] || "")) {
+          if (Number(data[3]) !== Number(termos[pos])) return false;
+          pos++;
+        }
+      }
+      return termos.slice(pos).every(termo => titulo.includes(termo));
+    }
+    return termos.every(termo => titulo.includes(termo));
+  });
+  if (resultados.length === 0) {
+    const aviso = document.createElement("li");
+    aviso.className = "admin-video-item";
+    aviso.textContent = "Nenhum vídeo encontrado";
+    adminList.appendChild(aviso);
+    return;
+  }
+  resultados.forEach(({ vid: video, origIndex: index }) => {
     const li = document.createElement("li");
     li.className = "admin-video-item";
     li.style.cursor = "pointer";
@@ -277,3 +310,39 @@ export async function atualizarSenhas() {
     btn.disabled = false;
   }
 }
+
+
+// A pesquisa filtra apenas a lista administrativa, sem alterar os cadastros.
+document.getElementById("admin-video-search")?.addEventListener("input", renderizarListaAdmin);
+
+// Limpa a pesquisa sem modificar a lista de vídeos.
+document.getElementById("admin-search-clear")?.addEventListener("click", () => {
+  const busca = document.getElementById("admin-video-search");
+  if (!busca) return;
+  busca.value = "";
+  renderizarListaAdmin();
+  busca.focus();
+});
+
+// Limpeza independente dos campos de cadastro/edição.
+for (const [botaoId, campoId] of [
+  ["clear-video-title", "new-video-title"],
+  ["clear-video-url", "new-video-url"]
+]) {
+  document.getElementById(botaoId)?.addEventListener("click", () => {
+    const campo = document.getElementById(campoId);
+    if (!campo) return;
+    campo.value = "";
+    campo.dispatchEvent(new Event("input", { bubbles: true }));
+    campo.focus();
+  });
+}
+
+// Limpa somente o token do gerenciamento de vídeos.
+document.getElementById("clear-gh-token-videos")?.addEventListener("click", () => {
+  const campo = document.getElementById("gh-token-videos");
+  if (!campo) return;
+  campo.value = "";
+  campo.dispatchEvent(new Event("input", { bubbles: true }));
+  campo.focus();
+});

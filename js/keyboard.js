@@ -469,12 +469,82 @@ function iniciarControleUSB() {
   controleLoopId = window.requestAnimationFrame(lerControleUSB);
 }
 
+// Navegação na tela Gerenciar Vídeos, incluindo resultados da busca.
+function navegarGerenciadorVideos(tecla) {
+  const painel = document.getElementById("admin-form-overlay");
+  if (!estaVisivel(painel)) return false;
+  const atual = document.activeElement;
+  const campoTexto = atual && (atual.tagName === "INPUT" || atual.tagName === "TEXTAREA");
+  // A seta direita do campo vai ao botão de limpar; esquerda retorna ao campo.
+  const paresLimpeza = [
+    ["gh-token-videos", "clear-gh-token-videos"],
+    ["new-video-title", "clear-video-title"],
+    ["new-video-url", "clear-video-url"],
+    ["admin-video-search", "admin-search-clear"]
+  ];
+  if (tecla === "ArrowRight" && campoTexto) {
+    const par = paresLimpeza.find(([campo]) => atual.id === campo);
+    if (par) {
+      const limpar = document.getElementById(par[1]);
+      if (limpar && !limpar.disabled) { aplicarFocoComDestaque(limpar); return true; }
+    }
+  }
+  if (tecla === "ArrowLeft") {
+    const par = paresLimpeza.find(([, limpar]) => atual?.id === limpar);
+    if (par) { aplicarFocoComDestaque(document.getElementById(par[0])); return true; }
+  }
+  if (campoTexto && (tecla === "ArrowLeft" || tecla === "ArrowRight")) return false;
+  const itens = Array.from(painel.querySelectorAll('button, input:not([type="hidden"]), #admin-video-list .admin-video-item'))
+    .filter(el => !el.disabled && estaVisivel(el) &&
+      !(el.matches('.admin-video-item') && el.textContent.startsWith('Nenhum vídeo')));
+  itens.filter(el => el.matches('.admin-video-item')).forEach(el => { el.tabIndex = 0; });
+  if (tecla === "Enter") {
+    if (atual && painel.contains(atual) && !campoTexto && itens.includes(atual)) {
+      atual.click();
+      return true;
+    }
+    return false;
+  }
+  if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(tecla)) return false;
+  if (!itens.length) return false;
+  const indice = itens.indexOf(atual);
+  const passo = tecla === "ArrowUp" || tecla === "ArrowLeft" ? -1 : 1;
+  const proximo = indice < 0 ? 0 : (indice + passo + itens.length) % itens.length;
+  aplicarFocoComDestaque(itens[proximo], { scrollIntoView: true });
+  return true;
+}
+
+// Navegação exclusiva do menu inicial do administrador.
+function navegarMenuAdmin(tecla) {
+  const painel = document.getElementById("admin-menu-overlay");
+  if (!estaVisivel(painel)) return false;
+  const botoes = ["btn-gerenciar-videos", "btn-alterar-senhas", "btn-admin-voltar"]
+    .map(id => document.getElementById(id)).filter(btn => btn && !btn.disabled && estaVisivel(btn));
+  if (!botoes.length) return false;
+  if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter"].includes(tecla)) return false;
+  const atual = botoes.indexOf(document.activeElement);
+  if (tecla === "Enter") {
+    if (atual >= 0) botoes[atual].click();
+    else aplicarFocoComDestaque(botoes[0]);
+    return true;
+  }
+  const passo = (tecla === "ArrowUp" || tecla === "ArrowLeft") ? -1 : 1;
+  const proximo = atual < 0 ? 0 : (atual + passo + botoes.length) % botoes.length;
+  aplicarFocoComDestaque(botoes[proximo]);
+  return true;
+}
+
 export function inicializarTeclado() {
   iniciarControleUSB();
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && e.repeat) { e.preventDefault(); return; }
     if (e.key === "Escape" && tratarEscape(e)) return;
+    // Prioriza o gerenciador aberto sobre o menu administrativo ao fundo.
+    if (navegarGerenciadorVideos(e.key)) { e.preventDefault(); return; }
+    if (!estaVisivel(document.getElementById("admin-form-overlay")) && navegarMenuAdmin(e.key)) {
+      e.preventDefault(); return;
+    }
 
     const loginOverlay = document.getElementById("login-overlay");
     if (estaVisivel(loginOverlay)) return;
@@ -660,3 +730,4 @@ export function focarAdminMenu() {
   const primeiroBotao = adminMenuOverlay?.querySelector("button");
   if (primeiroBotao) aplicarFocoComDestaque(primeiroBotao);
 }
+

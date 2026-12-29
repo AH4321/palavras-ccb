@@ -105,20 +105,32 @@ autofocus
 <p>Adicione, edite ou remova vídeos do repositório</p>
 <div class="token-area">
 <label>Token do GitHub (PAT):</label>
-<div class="password-field-wrapper">
+<div class="password-field-wrapper token-clear-wrapper">
 <input type="password" id="gh-token-videos" placeholder="Digite apenas o seu token aqui">
 <button type="button" class="btn-toggle-password" data-target="gh-token-videos" title="Mostrar/Ocultar Senha">&#128065;</button>
+<button type="button" id="clear-gh-token-videos" class="admin-search-clear token-clear-button" title="Limpar token" aria-label="Limpar token"><img src="images/apagar.png" alt="" aria-hidden="true" class="admin-clear-icon"></button>
 </div>
 </div>
 <div class="admin-manage-section">
 <h3 id="form-video-title-heading">Adicionar / Editar Vídeo</h3>
 <input type="hidden" id="edit-video-index" value="-1">
+<div class="admin-search-wrap admin-edit-field">
 <input type="text" id="new-video-title" placeholder="Título do Vídeo">
+<button id="clear-video-title" class="admin-search-clear" type="button" aria-label="Limpar título" title="Limpar título"><img src="images/apagar.png" alt="" aria-hidden="true" class="admin-clear-icon"></button>
+</div>
+<div class="admin-search-wrap admin-edit-field">
 <input type="text" id="new-video-url" placeholder="ID ou URL do YouTube">
+<button id="clear-video-url" class="admin-search-clear" type="button" aria-label="Limpar ID ou URL" title="Limpar ID ou URL"><img src="images/apagar.png" alt="" aria-hidden="true" class="admin-clear-icon"></button>
+</div>
 <button id="btn-save-gh" class="btn-action" type="button">Salvar Vídeo</button>
 <button id="btn-cancel-edit" class="btn-action gray-button" type="button" style="display: none; margin-top: 5px;">Limpar Seleção</button>
 </div>
 <div class="admin-manage-section">
+<label for="admin-video-search" class="admin-search-label">Buscar vídeos cadastrados</label>
+<div class="admin-search-wrap">
+<input id="admin-video-search" type="text" placeholder="Buscar vídeo (digite sua busca)..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-controls="admin-video-list">
+<button id="admin-search-clear" class="admin-search-clear" type="button" aria-label="Limpar pesquisa" title="Limpar pesquisa"><img src="images/apagar.png" alt="" aria-hidden="true" class="admin-clear-icon"></button>
+</div>
 <h3>Vídeos Cadastrados</h3>
 <ul id="admin-video-list" class="admin-video-list"></ul>
 <div style="display: flex; gap: 10px; margin-top: 10px;">

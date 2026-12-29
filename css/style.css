@@ -932,3 +932,147 @@ outline: 2px solid var(--ccb-white);
     color: var(--ccb-dark-blue) !important;
   }
 }
+
+
+/* Busca na lista de vídeos cadastrados */
+.admin-manage-section #admin-video-search {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 8px 0 14px;
+  padding: 11px 12px;
+  border-radius: 7px;
+}
+.admin-manage-section .admin-search-label { display: block; font-weight: 600; }
+
+/* Busca administrativa: aparência da busca de Palavras (Vídeos). */
+.admin-manage-section .admin-search-wrap { position: relative; width: 100%; margin: 8px 0 14px; }
+.admin-manage-section .admin-search-wrap #admin-video-search {
+  display: block; box-sizing: border-box; width: 100%; margin: 0;
+  padding: 0.5rem 2.8rem 0.5rem 0.8rem; border-radius: 6px;
+  border: 2px solid var(--ccb-gold); background: #fff;
+  color: var(--ccb-dark-blue); font-size: 0.9rem; outline: none;
+  transition: box-shadow 0.2s;
+}
+.admin-manage-section .admin-search-wrap #admin-video-search:focus { box-shadow: 0 0 10px var(--ccb-gold); }
+.admin-manage-section .admin-search-clear {
+  position: absolute; top: 50%; right: 6px; transform: translateY(-50%);
+  width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--ccb-gold);
+  background: var(--ccb-dark-blue); color: var(--ccb-gold);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 15px; line-height: 1; padding: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .admin-manage-section .admin-search-clear:hover { background: #e8d5b0; color: var(--ccb-dark-blue); }
+}
+.admin-manage-section .admin-search-clear:focus-visible { outline: 2px solid var(--ccb-gold); outline-offset: 2px; }
+@media (hover: none) and (pointer: coarse) {
+  .admin-manage-section .admin-search-clear:active { background: #e8d5b0; color: var(--ccb-dark-blue); }
+}
+
+/* Reutiliza o botão circular de limpar nos campos Título e ID/URL. */
+.admin-manage-section .admin-edit-field { margin: 0 0 10px; }
+.admin-manage-section .admin-edit-field input[type="text"] {
+  box-sizing: border-box; width: 100%; margin: 0;
+  padding-right: 2.8rem;
+}
+
+/* Token: dois controles separados, sem sobrepor o botão de mostrar senha. */
+#admin-form-overlay .token-clear-wrapper input { padding-right: 82px !important; box-sizing: border-box; }
+#admin-form-overlay .token-clear-wrapper .btn-toggle-password { right: 43px; }
+#admin-form-overlay .token-clear-wrapper .token-clear-button {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid var(--ccb-gold); background: var(--ccb-dark-blue);
+  color: var(--ccb-gold); cursor: pointer; z-index: 6;
+  display: flex; align-items: center; justify-content: center; padding: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  #admin-form-overlay .token-clear-wrapper .token-clear-button:hover { background: #e8d5b0; color: var(--ccb-dark-blue); }
+}
+@media (hover: none) and (pointer: coarse) {
+  #admin-form-overlay .token-clear-wrapper .token-clear-button:active { background: #e8d5b0; color: var(--ccb-dark-blue); }
+}
+
+/* Ícone enviado pelo usuário nos quatro botões de limpar. */
+.admin-search-clear .admin-clear-icon {
+  display: block; width: 21px; height: 21px;
+  object-fit: contain; pointer-events: none;
+}
+
+/* Tamanho fixo do icone apagar.png nos quatro botoes de limpar. */
+#admin-form-overlay button.admin-search-clear img.admin-clear-icon {
+  display: block !important;
+  width: 21px !important;
+  height: 21px !important;
+  min-width: 21px !important;
+  min-height: 21px !important;
+  max-width: 21px !important;
+  max-height: 21px !important;
+  object-fit: contain !important;
+  position: static !important;
+  pointer-events: none;
+}
+
+/* Botoes de apagar com imagem, sem fundo nem contorno circular. */
+#admin-form-overlay button.admin-search-clear,
+#admin-form-overlay button.admin-search-clear:hover,
+#admin-form-overlay button.admin-search-clear:active,
+#admin-form-overlay button.admin-search-clear:focus {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Remove definitivamente o fundo dos quatro botoes com icone de borracha. */
+#admin-form-overlay #clear-gh-token-videos,
+#admin-form-overlay #clear-video-title,
+#admin-form-overlay #clear-video-url,
+#admin-form-overlay #admin-search-clear,
+#admin-form-overlay #clear-gh-token-videos:hover,
+#admin-form-overlay #clear-video-title:hover,
+#admin-form-overlay #clear-video-url:hover,
+#admin-form-overlay #admin-search-clear:hover,
+#admin-form-overlay #clear-gh-token-videos:active,
+#admin-form-overlay #clear-video-title:active,
+#admin-form-overlay #clear-video-url:active,
+#admin-form-overlay #admin-search-clear:active,
+#admin-form-overlay #clear-gh-token-videos:focus,
+#admin-form-overlay #clear-video-title:focus,
+#admin-form-overlay #clear-video-url:focus,
+#admin-form-overlay #admin-search-clear:focus {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Destaque visivel de teclado e controle USB, mantendo o fundo transparente. */
+#admin-form-overlay button.admin-search-clear.kb-focus,
+#admin-form-overlay button.admin-search-clear:focus-visible {
+  background: transparent !important;
+  border: 2px solid var(--ccb-gold) !important;
+  outline: 2px solid var(--ccb-gold) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
+
+/* Foco visivel nas quatro borrachas, acima das regras de reset com IDs. */
+#admin-form-overlay #clear-gh-token-videos.kb-focus,
+#admin-form-overlay #clear-video-title.kb-focus,
+#admin-form-overlay #clear-video-url.kb-focus,
+#admin-form-overlay #admin-search-clear.kb-focus,
+#admin-form-overlay #clear-gh-token-videos:focus-visible,
+#admin-form-overlay #clear-video-title:focus-visible,
+#admin-form-overlay #clear-video-url:focus-visible,
+#admin-form-overlay #admin-search-clear:focus-visible {
+  background: transparent !important;
+  border: 0 !important;
+  outline: 3px solid #c59b45 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 2px #fff !important;
+  border-radius: 6px !important;
+}
