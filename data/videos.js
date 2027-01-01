@@ -422,7 +422,7 @@ export const listaVideos = [
   { title: "2020 05 20 Palavra (Vídeo) qua 20 00h ATOS 12 IrHélioBiancoBaptista Dracena-SP-Centro & SP-Brás", youtubeId: "g46XVsIzoQs" },
   { title: "2020 05 10 Palavra (Vídeo) dom 18 00h I CORÍNTIOS 9_15 IrHélioBiancoBaptista Dracena-SP-Centro & SP-Brás", youtubeId: "4tYHe2zb--c" },
   { title: "2020 05 06 Palavra (Vídeo) qua 20 00h SALMOS 19 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa & Brás", youtubeId: "Kahy_1nxK7s" },
-  { title: "2020 05 03 Palavra (Vídeo) dom 18 00h GENESIS 22 IrCláudioMarçola", youtubeId: "D9G9tha601w" },
+  { title: "2020 05 03 dom 18 00h GENESIS 22 IrCláudioMarçola", youtubeId: "D9G9tha601w" },
   { title: "2026 12 16 Palavra (Vídeo) qua 19 30h PROVÉRBIOS 25 IrLuizCarlosEuclydes SãoPaulo-SP Brás", youtubeId: "zeXp3fGcqaQ" },
   { title: "2026 12 20 Palavra (Vídeo) dom 10 00h ROMANOS 12 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa & Brás", youtubeId: "PKXElgYlaxY" },
   { title: "2026 11 22 Palavra (Vídeo) dom 10 00h JOÃO 6_16 IrIsaiasGrillo SãoPaulo-SP SãoMateus SetorCarrão", youtubeId: "G8RrxIPJZdQ" },
