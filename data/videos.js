@@ -379,7 +379,7 @@ export const listaVideos = [
   { title: "2020 10 07 Palavra (Vídeo) qua 20 00h EFÉSIOS 2 IrCláudioMarçola", youtubeId: "ygNEC-d4Msc" },
   { title: "2020 10 04 Palavra (Vídeo) dom 18 00h JUÍZES 6 IrLaércioSantim", youtubeId: "O_EtpITxW_M" },
   { title: "2020 10 04 Reunião de Jovens e Menores (Vídeo) dom 10 00h SALMOS 33 IrSilvanoCarlosDuarte Leme-SP VilaSãoJoão", youtubeId: "3_RtwlhEaeI" },
-  { title: "2020 09 27 Palavra (Vídeo) dom 18 00h MATEUS 16 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa & Brás", youtubeId: "z5VW04j3_DU" },
+  { title: "2020 09 27 dom 18 00h MATEUS 16 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa & Brás", youtubeId: "el53eKZB2Hg" },
   { title: "2020 09 26 sab 18 00h LUCAS 18 IrCláudioMarçola", youtubeId: "amNY5Q30rhk" },
   { title: "2020 09 19 sab 18 00h APOCALIPSE 12", youtubeId: "autpbRLuUnw" },
   { title: "2020 09 13 dom 18 00h MATEUS 6_25 IrSilvanoCarlosDuarte Leme-SP VilaSãoJoão", youtubeId: "A7u9tGPk44c" },
