@@ -401,7 +401,7 @@ export const listaVideos = [
   { title: "2020 07 26 Palavra (Vídeo) dom 18 00h LUCAS 7_18 IrLuizCarlosEuclydes SãoPaulo-SP Brás", youtubeId: "gKJk_7ffAc0" },
   { title: "2020 07 22 Palavra (Vídeo) qua 20 00h II REIS 5 IrMauriGomes IlhaSolteira-SP Centro", youtubeId: "93IjsLJjwOU" },
   { title: "2020 07 19 Palavra (Vídeo) dom 18 00h ROMANOS 8 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa & Brás", youtubeId: "wps_xVjFkcU" },
-  { title: "2020 07 18 Palavra (Vídeo) sab 18 00h ROMANOS 5 IrAgostinhoDaRochaSoares Piracicaba-SP BairroAlto", youtubeId: "wSrovsJqqB8" },
+  { title: "2020 07 18 sab 18 00h ROMANOS 5 IrAgostinhoDaRochaSoares Piracicaba-SP BairroAlto", youtubeId: "KA_mbC0nxLM" },
   { title: "2020 07 11 sab 18 00h JEREMIAS 1 IrHélioBiancoBaptista Dracena-SP-Centro & SP-Brás", youtubeId: "krrmheCWoh4" },
   { title: "2020 07 08 qua 20 00h I TIMÓTEO 6 IrCláudioMarçola", youtubeId: "D97ztSIouaA" },
   { title: "2020 07 05 dom 18 00h SALMOS 39 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa & Brás", youtubeId: "-Gv3qS_iJ8E" },
