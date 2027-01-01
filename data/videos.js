@@ -430,5 +430,5 @@ export const listaVideos = [
   { title: "2021 01 06 Palavra (Vídeo) qua 20 00h SALMOS 116 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa & Brás", youtubeId: "g78T1860rz0" },
   { title: "2026 12 23 Palavra (Vídeo) qua 19 30h I SAMUEL 17_12 IrIsaiasGrillo SãoPaulo-SP SãoMateus SetorCarrão", youtubeId: "OGG1KtlFObE" },
   { title: "2026 12 27 Palavra (Vídeo) dom 10 00h ECLESIASTES 3 IrMaurícioMarques Guarulhos-SP Gopouva", youtubeId: "iAm3QG9QQmE" },
-  { title: "2020 04 26 Palavra (Vídeo) dom 18 00h FILIPENSES 4 IrLaércioSantim", youtubeId: "Wjmp7e7_Dn8" }
+  { title: "2020 04 26 dom 18 00h FILIPENSES 4 IrLaércioSantim", youtubeId: "Wjmp7e7_Dn8" }
 ];
