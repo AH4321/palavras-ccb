@@ -408,7 +408,7 @@ export const listaVideos = [
   { title: "2020 07 04 Palavra (Vídeo) sab 18 00h SALMOS 139 IrCláudioMarçola", youtubeId: "9pH1B_Kt0AY" },
   { title: "2020 06 28 Palavra (Vídeo) dom 18 00h JOSUÉ 1 IrLaércioSantim", youtubeId: "Ukc2rU1Hm-w" },
   { title: "2020 06 24 Palavra (Vídeo) qua 20 00h ATOS 8 IrLaércioSantim", youtubeId: "ZExX2jj3OZA" },
-  { title: "2020 06 21 Palavra (Vídeo) dom 18 00h SALMOS 133 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa & Brás", youtubeId: "ysH5_0HyifE" },
+  { title: "2020 06 21 dom 18 00h SALMOS 133 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa & Brás", youtubeId: "k3tJymf9jR4" },
   { title: "2020 06 21 dom 10 00h MATEUS 11_25 IrGilsonScarcelli SãoPaulo-SP BomRetiro & Avaré-SP Santana", youtubeId: "dQTyaI2AL40" },
   { title: "2020 06 14 dom 18 00h SALMOS 91", youtubeId: "ww2_iRJ0Vgo" },
   { title: "2020 06 14 dom 10 00h ESTER 1 IrSilvanoCarlosDuarte Leme-SP VilaSãoJoão", youtubeId: "ub1mq-fgOtk" },
