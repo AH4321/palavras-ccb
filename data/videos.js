@@ -412,7 +412,7 @@ export const listaVideos = [
   { title: "2020 06 21 Palavra (Vídeo) dom 10 00h MATEUS 11_25 IrGilsonScarcelli SãoPaulo-SP BomRetiro & Avaré-SP Santana", youtubeId: "68uK-aY-Msw" },
   { title: "2020 06 14 Palavra (Vídeo) dom 18 00h SALMOS 91", youtubeId: "kJGH2q4BxGk" },
   { title: "2020 06 14 Palavra (Vídeo) dom 10 00h ESTER 1 IrSilvanoCarlosDuarte Leme-SP VilaSãoJoão", youtubeId: "ZTGm0SzSMNw" },
-  { title: "2020 06 06 Palavra (Vídeo) sab 18 00h I PEDRO 5 IrCláudioMarçola", youtubeId: "YVU6Bbyd7Jw" },
+  { title: "2020 06 06 sab 18 00h I PEDRO 5 IrCláudioMarçola", youtubeId: "Xv6Sgf_W0pc" },
   { title: "2020 06 03 qua 20 00h ATOS 28 IrLaércioSantim", youtubeId: "79n7mOQkXlk" },
   { title: "2020 05 31 dom 18 00h MATEUS 9_14 IrCláudioMarçola", youtubeId: "qFMGg6CotLM" },
   { title: "2020 05 31 dom 10 00h LUCAS 15_11 IrJoséMiltonDaSilva SãoPaulo-SP VilaRé", youtubeId: "4VplTW5YrXc" },
