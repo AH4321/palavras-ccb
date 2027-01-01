@@ -383,7 +383,7 @@ export const listaVideos = [
   { title: "2020 09 26 Palavra (Vídeo) sab 18 00h LUCAS 18 IrCláudioMarçola", youtubeId: "dYxZVDPwt1Y" },
   { title: "2020 09 19 Palavra (Vídeo) sab 18 00h APOCALIPSE 12", youtubeId: "yqndPcc2SfM" },
   { title: "2020 09 13 Palavra (Vídeo) dom 18 00h MATEUS 6_25 IrSilvanoCarlosDuarte Leme-SP VilaSãoJoão", youtubeId: "kP8SY1pFm-U" },
-  { title: "2020 09 12 Palavra (Vídeo) sab 18 00h I SAMUEL 17_12 IrIsaiasGrillo SãoPaulo-SP SãoMateus SetorCarrão", youtubeId: "32WKgNL61Qc" },
+  { title: "2020 09 12 sab 18 00h I SAMUEL 17_12 IrIsaiasGrillo SãoPaulo-SP SãoMateus SetorCarrão", youtubeId: "nlXgvgbdAsg" },
   { title: "2020 09 09 qua 20 00h DANIEL 6 IrEdesonFigueiredoCastanho Osasco-SP km18", youtubeId: "EkJ8agzms1A" },
   { title: "2020 09 02 qua 20 00h II PEDRO 3 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa & Brás", youtubeId: "Tem0ZKAmR0o" },
   { title: "2020 08 30 dom 18 00h JOSUÉ 3 IrLaércioSantim", youtubeId: "WeEWoBQqQqo" },
