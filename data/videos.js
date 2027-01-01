@@ -387,7 +387,7 @@ export const listaVideos = [
   { title: "2020 09 09 Palavra (Vídeo) qua 20 00h DANIEL 6 IrEdesonFigueiredoCastanho Osasco-SP km18", youtubeId: "SQO8bNcrqa4" },
   { title: "2020 09 02 Palavra (Vídeo) qua 20 00h II PEDRO 3 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa & Brás", youtubeId: "tD2k8hJu5Mo" },
   { title: "2020 08 30 Palavra (Vídeo) dom 18 00h JOSUÉ 3 IrLaércioSantim", youtubeId: "po76xjARndw" },
-  { title: "2020 08 30 Palavra (Vídeo) dom 10 00h MATEUS 10_16 IrHélioBiancoBaptista Dracena-SP-Centro & SP-Brás", youtubeId: "A0Fs8a5JAYc" },
+  { title: "2020 08 30 dom 10 00h MATEUS 10_16 IrHélioBiancoBaptista Dracena-SP-Centro & SP-Brás", youtubeId: "1EXcihXzHFM" },
   { title: "2020 08 26 qua 20 00h SALMOS 134 IrHélioBiancoBaptista Dracena-SP-Centro & SP-Brás", youtubeId: "5tEz-dUPHJ8" },
   { title: "2020 08 19 qua 20 00h LUCAS 1 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa & Brás", youtubeId: "g0h_iT-KWT0" },
   { title: "2020 08 16 dom 18 00h MATEUS 13_44 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa & Brás", youtubeId: "n3BrgyH0MJY" },
