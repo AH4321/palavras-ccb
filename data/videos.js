@@ -394,7 +394,7 @@ export const listaVideos = [
   { title: "2020 08 15 Palavra (Vídeo) sab 18 00h ATOS 2 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa & Brás", youtubeId: "E_fS5Wcbumc" },
   { title: "2020 08 09 Palavra (Vídeo) dom 18 00h ATOS 4_32 IrCláudioMarçola", youtubeId: "2fYWc2IBmz4" },
   { title: "2020 08 08 Palavra (Vídeo) sab 18 00h GÊNESIS 28_10 IrHélioBiancoBaptista Dracena-SP-Centro & SP-Brás", youtubeId: "eACC-J3HcaA" },
-  { title: "2020 08 05 Palavra (Vídeo) qua 20 00h I TESSALONICENSES 5 IrHélioBiancoBaptista Dracena-SP-Centro & SP-Brás", youtubeId: "325H-zCLpRk" },
+  { title: "2020 08 05 qua 20 00h I TESSALONICENSES 5 IrHélioBiancoBaptista Dracena-SP-Centro & SP-Brás", youtubeId: "Nu141FyS5iA" },
   { title: "2020 08 02 dom 18 00h SALMOS 46 IrLaércioSantim", youtubeId: "E5B52poo_NA" },
   { title: "2020 08 02 dom 10 00h DANIEL 1 IrSilvanoCarlosDuarte Leme-SP VilaSãoJoão", youtubeId: "6cy2GSAjizE" },
   { title: "2020 07 29 qua 20 00h SALMOS 119_73 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa & Brás", youtubeId: "_eHugNvOglQ" },
