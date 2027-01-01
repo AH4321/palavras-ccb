@@ -418,7 +418,7 @@ export const listaVideos = [
   { title: "2020 05 31 Palavra (Vídeo) dom 10 00h LUCAS 15_11 IrJoséMiltonDaSilva SãoPaulo-SP VilaRé", youtubeId: "x61cqRoEKug" },
   { title: "2020 05 30 Palavra (Vídeo) sab 18 00h COLOSSENSES 3 IrCláudioMarçola", youtubeId: "0dtRnNVUeyA" },
   { title: "2020 05 24 Palavra (Vídeo) dom 18 00h APOCALIPSE 13 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa & Brás", youtubeId: "FvkaZA1YHfE" },
-  { title: "2020 05 23 Palavra (Vídeo) sab 18 00h II PEDRO 1 IrCláudioMarçola", youtubeId: "Njc-wHQ1edE" },
+  { title: "2020 05 23 sab 18 00h II PEDRO 1 IrCláudioMarçola", youtubeId: "q7O5L5RvwEo" },
   { title: "2020 05 20 qua 20 00h ATOS 12 IrHélioBiancoBaptista Dracena-SP-Centro & SP-Brás", youtubeId: "cLqgJImfTT8" },
   { title: "2020 05 10 dom 18 00h I CORÍNTIOS 9_15 IrHélioBiancoBaptista Dracena-SP-Centro & SP-Brás", youtubeId: "4tYHe2zb--c" },
   { title: "2020 05 06 qua 20 00h SALMOS 19 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa & Brás", youtubeId: "Kahy_1nxK7s" },
