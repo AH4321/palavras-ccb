@@ -416,7 +416,7 @@ export const listaVideos = [
   { title: "2020 06 03 Palavra (Vídeo) qua 20 00h ATOS 28 IrLaércioSantim", youtubeId: "DvCbU1KEk6s" },
   { title: "2020 05 31 Palavra (Vídeo) dom 18 00h MATEUS 9_14 IrCláudioMarçola", youtubeId: "t5xjMp6AwDY" },
   { title: "2020 05 31 Palavra (Vídeo) dom 10 00h LUCAS 15_11 IrJoséMiltonDaSilva SãoPaulo-SP VilaRé", youtubeId: "x61cqRoEKug" },
-  { title: "2020 05 30 Palavra (Vídeo) sab 18 00h COLOSSENSES 3 IrCláudioMarçola", youtubeId: "0dtRnNVUeyA" },
+  { title: "2020 05 30 sab 18 00h COLOSSENSES 3 IrCláudioMarçola", youtubeId: "bjjYecKEnys" },
   { title: "2020 05 24 dom 18 00h APOCALIPSE 13 IrSalvadorBuenoDasNeves SâoPaulo-SP ÁguaRasa & Brás", youtubeId: "STjsXxgM_6c" },
   { title: "2020 05 23 sab 18 00h II PEDRO 1 IrCláudioMarçola", youtubeId: "q7O5L5RvwEo" },
   { title: "2020 05 20 qua 20 00h ATOS 12 IrHélioBiancoBaptista Dracena-SP-Centro & SP-Brás", youtubeId: "cLqgJImfTT8" },
